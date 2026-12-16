@@ -6,3 +6,10 @@ for(const mode of [false,true]){
 }
 for(const q of ['weather','who invented gravity','xyz',''])assert.deepEqual(core.search(q),[])
 core.lessons.forEach((l,i)=>{assert(l[6]<i);for(let n=0;n<40;n++)assert(Number.isFinite(core.quiz(i,n)[1]))})
+const simulate=require('./dist/physics.js')
+const near=(x,y)=>assert(Math.abs(x-y)<1e-8)
+near(simulate('flight',10,45,10,0).range,10)
+near(simulate('flight',10,45,10,0).peak,2.5)
+near(simulate('swing',1,5,9.81,0).duration,2*simulate('swing',.25,5,9.81,0).duration)
+for(const v of [NaN,0,41])assert.throws(()=>simulate('flight',v,30,10,0))
+assert.throws(()=>simulate('swing',1,25,10,0))

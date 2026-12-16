@@ -13,3 +13,4 @@ Foundation — node test.cjs passed. Added a cross-width Playwright regression f
 Keyword 6 /10
 Hybrid 10 /10
 Voice — simulated denial, silence, transcript, cancellation and fallback passed. Physical device pending.
+Physics — no-drag range, peak, pendulum length ratio and invalid inputs checked.
