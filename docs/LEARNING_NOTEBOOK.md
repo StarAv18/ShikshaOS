@@ -1,0 +1,5 @@
+# Day 1 | Parabola
+Formula y = a(x-h)^2 + k. Jab x = h hota hai, square zero ho jaata hai. Isliye vertex (h,k) hai. Example a=1, h=2, k=-1 pe x=3 daalo. Answer 0 hai.
+Why skip a=0? Graph horizontal line ban jaayega. Slider sign cross kare toh +1 se -1 directly jaata hai.
+Graph SVG quadratic Bezier se draw hota hai. Formula aur answer ka source math.js hai. test.cjs expanded formula se 2646 cases compare karta hai.
+Interview question — accuracy aur mastery same hain? Nahi. Accuracy sahi attempts ka fraction hai. Mastery ke liye unseen questions aur time ke saath performance ka evidence chahiye.
