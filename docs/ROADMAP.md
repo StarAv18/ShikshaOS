@@ -1,0 +1,13 @@
+# Seven-day prototype plan
+
+Treat each day as a milestone. Keep unverified integrations disabled.
+
+1. **Foundation.** The static algebra lab is available. Add automated browser coverage for mobile layouts, keyboard navigation, language switching and storage denial.
+2. **Retrieval.** Index ten original lesson cards with prerequisite edges. Compare keyword and hybrid recall on fixed questions. Cite supporting passages and abstain when the answer is missing.
+3. **Voice.** Add push-to-talk, editable Hindi and English transcripts, interruptible playback and a text fallback. Test microphone denial and cancellation.
+4. **Simulations.** Add projectile motion and a second lab. Bound parameters, validate units and score with deterministic functions.
+5. **Learning.** Separate quiz accuracy from calibrated mastery estimates. Build a synthetic teacher view and verify access isolation. Keep real student data out of demos.
+6. **Provider choice.** Use local practice by default. Add local inference and one eligible native BYOK provider. Test OS credential storage, redaction, quota exhaustion and disconnect before release. No automatic paid fallback.
+7. **Release.** Run each enabled suite, verify the branch SHA, inspect the diff and deploy the tested revision only to a verified zero-cost target. Check the hosted lesson. If a regression appears, restore the last working deployment and revert the faulty change on a repair branch.
+
+Record the implementation, trade-offs and measured results for each milestone in the notebook and test ledger.
