@@ -360,3 +360,23 @@ summary {
 table{width:100%;border-collapse:collapse;text-align:left}
 td,th{padding:10px 5px;border-bottom:1px solid #dde5da}
 #local-response{white-space:pre-wrap;overflow-wrap:anywhere}
+.excerpt{font-size:15px;overflow-wrap:anywhere;border-left:3px solid #37816a;padding-left:12px}
+.lab-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+.lab-cards article{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.lab-cards .btn{margin-top:auto}
+.lab-cards svg{display:block;width:100%;height:150px;background:#eff4e8;border-radius:15px;margin-bottom:18px}
+.lab-cards article:nth-child(3n+2) svg{background:#e3f3f6}
+.lab-cards article:nth-child(3n+3) svg{background:#fcf0df}
+.grid>*{min-width:0}
+.row input{width:100%}
+#results,.table,article,p,h1,h2{overflow-wrap:anywhere}
+@media(max-width:540px){
+ .bar nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;white-space:normal}
+ .bar nav a{padding:10px 4px}
+ .hero p{max-width:65%}
+ .hero .art{width:50%;right:-10%}
+ #query{flex-basis:100%}
+ .examples button{font-size:13px}
+ .hero small{max-width:75%}
+ .table{font-size:13px}
+}

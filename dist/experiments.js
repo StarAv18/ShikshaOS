@@ -55,3 +55,15 @@ function experiment(i){
  update()
 }
 if(typeof module!=='undefined')module.exports={experiments,measures,diagram}
+function thumbnail(i){
+ const drawings=[
+ '<path d="M50 145H450M250 20V240" stroke="#a1b7a8" stroke-width="3"/><path d="M120 20Q250 410 380 20" fill="none" stroke="#13745f" stroke-width="7"/><circle cx="250" cy="215" r="12" fill="#e6974c"/>',
+ '<path d="M32 210H465" stroke="#7aaba1" stroke-width="4"/><path d="M50 210Q240 -130 430 210" stroke="#147762" fill="none" stroke-width="6" stroke-dasharray="11 6"/><circle cx="240" cy="40" r="14" fill="#e88743"/>',
+ '<path d="M175 32H320M250 32L335 196" stroke="#154736" stroke-width="7"/><path d="M165 196Q250 242 335 196" stroke="#549984" stroke-width="5" fill="none" stroke-dasharray="7 6"/><circle cx="335" cy="196" r="25" fill="#ef9853"/>'
+ ]
+ if(i>=3){
+ const values=experiments[i-3][2].map(p=>p[3])
+ drawings[i]=diagram(i-3,values,measures(i-3,values),0)
+ }
+ return '<svg viewBox="0 0 500 260" aria-hidden="true">'+drawings[i]+'</svg>'
+}

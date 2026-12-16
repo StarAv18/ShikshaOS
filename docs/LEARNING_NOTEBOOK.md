@@ -48,3 +48,6 @@ Logistic formula p = 1 / (1 + exp(−z)). z = 0.659 + 0.172 × gap − 0.256 × 
 
 ## Local AI in the browser
 Static hosted app ko user ke localhost se kabhi connect nahi karte. Python launcher 127.0.0.1 par studio aur model route saath serve karta hai. Form mein local session marker tabhi milta hai. Origin, Host, same-session aur input size checks pass hone par Ollama call hota hai. Is token ka kisi provider account se relation nahi hai. Model error par fallback automatic nahi hai.
+
+## Offline mode
+Offline check ke liye network ko test harness mein reject kiya aur disk se actual HTML files load ki. Algebra ka back link pehle folder kholta tha. Ab index.html explicit hai. Private hosting se signed pages cache nahi karte. Notes browser memory mein hain aur search match ke saath original line number dikhate hain.

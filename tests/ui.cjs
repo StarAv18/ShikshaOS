@@ -111,3 +111,14 @@ console.log("DOM integration passed with storage enabled and denied");
  assert(parseInt(d.querySelector('#chance').textContent)>before)
  assert(!w.localStorage.getItem('records-v1'));w.close()
 }
+{
+ const w=mount('index.html')
+ const run=w.eval('(function(){'+fs.readFileSync('dist/core.js','utf8')+'\n'+fs.readFileSync('dist/notes.js','utf8')+'\nreturn {noteIndex,noteMatches}})()')
+ const index=run.noteIndex('first\nTest speed formula\nगति और त्वरण')
+ assert.equal(run.noteMatches(index,'speed')[0].line,2)
+ assert.equal(run.noteMatches(index,'त्वरण')[0].line,3)
+ assert.throws(()=>run.noteIndex('x'.repeat(250001)))
+ assert.equal(run.noteMatches(index,'voltage').length,0)
+ assert.equal(w.document.querySelector('#follow'),null)
+ w.close()
+}

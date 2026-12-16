@@ -56,13 +56,21 @@ function learn() {
     "</div>";
   const q = el("query");
   q.value = lastQuery;
-  localTutor(el('ask'),q);
+  localTutor(el('ask'),q);notesPanel();
   document.querySelectorAll('.examples button').forEach(b=>b.onclick=()=>{q.value=b.textContent;el('ask').requestSubmit()})
   el("talk").onclick = () =>
     voice.listen(locale(), (text) => {
       q.value = text;
       q.focus();
     });
+  const talk=el("talk")
+  let pressedAt=0
+  talk.onpointerdown=e=>{if(e.isPrimary && e.button===0){pressedAt=performance.now();talk.setPointerCapture?.(e.pointerId);talk.onclick()}}
+  talk.onpointerup=()=>{if(pressedAt && performance.now()-pressedAt>350)voice.finish();pressedAt=0}
+  talk.onpointercancel=()=>{voice.stop();pressedAt=0}
+  const startSpeech=talk.onclick
+  talk.onclick=e=>{if(!e||e.detail===0)startSpeech()}
+  talk.title="Tap to speak, or hold and release to finish"
   el("stop").onclick = () => {
     voice.stop();
     el("notice").textContent = "Stopped.";
@@ -72,7 +80,7 @@ function learn() {
     voice.stop();
     el("notice").textContent = "";
     lastQuery = q.value.trim();
-    const calc=calculate(lastQuery)
+    showNotes(lastQuery);const calc=calculate(lastQuery)
     if(calc){
       el('results').innerHTML='<div class="example"><small>Formula calculation · rounded to five decimals</small><ol>'+calc.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'+lessonLink(calc.i)
       return
@@ -173,7 +181,7 @@ function practice(i) {
 }
 function labs() {
   view.innerHTML =
-    '<small>Experiment library</small><h1>Interactive labs</h1><div class="stack">' +
+    '<small>Experiment library</small><h1>Interactive labs</h1><div class="lab-cards">' +
     [
       ["Quadratic curves", "Change the vertex and curvature.", "algebra.html"],
       [
@@ -186,7 +194,7 @@ function labs() {
     ]
       .map(
         ([title, desc, url], j) =>
-          "<article><small>Experiment 0" +
+          "<article>"+thumbnail(j)+"<small>Experiment 0" +
           (j + 1) +
           "</small><h2>" +
           title +
@@ -469,7 +477,7 @@ function render() {
   if (page!=="experiment" && /^\d$/.test(i)) active = Number(i);
   const section = ["flight", "swing","experiment"].includes(page)
     ? "labs"
-    : page === "lesson"
+    : page === "insights" ? "class" : page === "test" ? "practice" : page === "lesson"
       ? "learn"
       : page;
   document
