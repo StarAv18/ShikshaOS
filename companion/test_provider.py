@@ -56,13 +56,21 @@ class Checks(unittest.TestCase):
             self.assertNotIn("canary", str(error.exception))
         self.assertEqual(send.call_count, 3)
 
-    @patch("provider.http.client.HTTPSConnection")
+    @patch("provider.HTTPSConnection")
     def test_denied(self, client):
+        v = Mock()
+        v.get.return_value = "canary"
         for code in (301, 401, 429, 500):
             client.return_value.getresponse.return_value.status = code
-            with self.assertRaises(p.Unavailable):
-                p.exchange(True, {}, {})
+            budget = p.Budget(10000, 0, 1, 1, 1000)
+            with (
+                patch("provider.CLOUD_VERIFIED", True),
+                patch("provider.PERSONAL_BUDGET", budget),
+                self.assertRaises(p.Unavailable),
+            ):
+                p.ask("test", "personal", v, approved=True, quote=budget.preview())
             client.assert_called_with("api.openai.com", timeout=30)
+            self.assertTrue(budget.unknown)
 
 
 class FormulaRegression(unittest.TestCase):
@@ -228,3 +236,48 @@ class GuardTests(unittest.TestCase):
             with self.assertRaises(p.Unavailable):
                 p.ask("q", "personal", vault, approved=True)
             self.assertEqual(send.call_count, 1)
+
+
+class ReceiptTests(unittest.TestCase):
+    @patch("provider.exchange")
+    def test_local_counts_are_numeric_and_opt_in(self, send):
+        from tutor import reply
+
+        for count in [True, -1, None, "private", {}, 10000001]:
+            send.return_value = {
+                "response": "ok",
+                "prompt_eval_count": count,
+                "eval_count": 4,
+            }
+            receipt = {}
+            reply("test", "local", None, receipt=receipt)
+            self.assertEqual(receipt, {})
+        send.return_value = {
+            "response": "ok",
+            "prompt_eval_count": 19,
+            "eval_count": 4,
+            "unrelated": "ignored",
+        }
+        receipt = {}
+        reply("test", "local", None, receipt=receipt)
+        self.assertEqual(receipt, {"input_tokens": 19, "output_tokens": 4})
+
+    def test_formula_has_no_token_receipt(self):
+        from tutor import reply
+
+        receipt = {}
+        with patch("provider.exchange", side_effect=AssertionError):
+            self.assertIn("49", reply("७ का वर्ग", "local", None, receipt=receipt))
+        self.assertEqual(receipt, {})
+
+    @patch("provider.exchange")
+    def test_missing_quote_does_not_read_key(self, send):
+        vault = Mock()
+        with (
+            patch("provider.CLOUD_VERIFIED", True),
+            patch("provider.PERSONAL_BUDGET", p.Budget(5000, 0, 1, 1, 1000)),
+            self.assertRaises(p.Unavailable),
+        ):
+            p.ask("test", "personal", vault, approved=True)
+        vault.get.assert_not_called()
+        send.assert_not_called()

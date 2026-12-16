@@ -66,3 +66,7 @@ Search for “turning point” and expand Check the source for the card, edition
 ### Desktop build and verification
 
 See [portable Tk instructions](companion/README.md) for a basic arithmetic tutor or a version with optional local voice support. Build on the target OS. Windows users with Python 3.12 and Git can run `companion\windows-build.cmd` from a checkout. The portable builds exclude personal cloud access. The existing hosted app is independent of these local tools.
+
+### Native privacy checks
+
+Run `python -m unittest discover -s companion` with Python 3.12 and an OpenSSL executable supporting `req -addext`. On Windows Git for Windows can supply OpenSSL. The local test server receives synthetic requests only. Personal cloud use stays disabled. The Tk tutor displays valid model-reported token counts for the current answer without exporting them.

@@ -71,8 +71,10 @@ def main():
             display("Credential storage failed. No request sent.")
 
     def disconnect():
+        cancel_job()
         mode.set("local")
         state.set("Ollama • " + LOCAL_MODEL)
+        usage.set("")
         try:
             vault.clear()
             display("Disconnected. Revoke the key at its provider if needed.")
@@ -80,15 +82,20 @@ def main():
             display("Removal unverified. Check Windows Credential Manager.")
 
     active = None
+    disconnect_button = None
+    usage = tk.StringVar(value="")
+    ttk.Label(panel, textvariable=usage).pack(before=output, anchor="w")
 
     def cancel_job():
         if active is not None:
             active.cancel()
+            usage.set("")
             display("Cancelled. Any work already sent may still finish.")
             stop.configure(state="disabled")
 
     def close():
         cancel_job()
+        vault.memory = None
         root.destroy()
 
     root.protocol("WM_DELETE_WINDOW", close)
@@ -118,16 +125,25 @@ def main():
         for b in controls.winfo_children():
             b.configure(state="disabled")
         active = job = Cancellation()
+        usage.set("")
         stop.configure(state="normal")
+        if target == "personal" and disconnect_button is not None:
+            disconnect_button.configure(state="normal")
         display("Waiting for " + target + " model…")
 
         def run():
             try:
-                jobs.put(
-                    reply(
-                        text, target, vault, approved=consent, cancel=job, quote=quote
-                    )
+                receipt = {}
+                answer = reply(
+                    text,
+                    target,
+                    vault,
+                    approved=consent,
+                    cancel=job,
+                    quote=quote,
+                    receipt=receipt,
                 )
+                jobs.put({"answer": answer, "usage": receipt})
             except (RuntimeError, OSError, ImportError, ValueError, TypeError):
                 jobs.put(
                     "Unavailable. Check your selected model. No fallback attempted."
@@ -142,7 +158,14 @@ def main():
             result = jobs.get_nowait()
             q.configure(state="normal")
             if not active.cancelled:
-                if isinstance(result, tuple):
+                if isinstance(result, dict):
+                    counts = result["usage"]
+                    if counts:
+                        usage.set(
+                            f"Reported tokens • {counts['input_tokens']} input · {counts['output_tokens']} output"
+                        )
+                    display(result["answer"])
+                elif isinstance(result, tuple):
                     word, question = result
                     q.delete("1.0", "end")
                     q.insert("1.0", question)
@@ -220,6 +243,7 @@ def main():
         active = job = Cancellation()
         for b in controls.winfo_children():
             b.configure(state="disabled")
+        usage.set("")
         q.configure(state="disabled")
         stop.configure(state="normal")
         display(
@@ -271,7 +295,8 @@ def main():
         ttk.Button(controls, text="Connect personal account", command=connect).pack(
             side="left"
         )
-        ttk.Button(controls, text="Disconnect", command=disconnect).pack(side="left")
+        disconnect_button = ttk.Button(controls, text="Disconnect", command=disconnect)
+        disconnect_button.pack(side="left")
     root.mainloop()
 
 
