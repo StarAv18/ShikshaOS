@@ -29,3 +29,5 @@ Ollama 0.40.22 on CPU, qwen2.5:0.5b digest prefix a8b0c5157701. Three raw respon
 Numeric patterns, 1,200 language/quiz cases and five-answer assessment persistence passed.
 Five additional labs — minimum, maximum, reset, invalid parameter and reference values checked with Node and DOM.
 Synthetic return benchmark — deterministic seed 3107, learner-disjoint train 1200 / test 300. UI scenario and isolation passed. Regenerate with python ml/experiment.py.
+
+Live loopback integration — HTTP server plus CPU Ollama returned the checked four-second pendulum answer and a generated answer of six to two times three. Seven Python tests cover provider and boundary checks. No paid endpoints were used.

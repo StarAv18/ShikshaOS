@@ -45,3 +45,6 @@ Simulation tests mein extremes zaroor check karo. Refraction mein n₁ sin θ₁
 ## Teacher analytics • reproducible synthetic study
 Question — kisi learner ne 7 days mein wapas practice ki? Model ka target no return hai. Train 1,200 synthetic records, test 300 alag learners. Future wait time input banaoge toh leakage hoga. Sirf past gap aur score use kiya.
 Logistic formula p = 1 / (1 + exp(−z)). z = 0.659 + 0.172 × gap − 0.256 × score. Gap alone AUROC 0.640, plus score 0.703. Brier score 0.235 se 0.220 hua. Ye artificial generator ki behaviour hai. Real school impact ka claim nahi karna.
+
+## Local AI in the browser
+Static hosted app ko user ke localhost se kabhi connect nahi karte. Python launcher 127.0.0.1 par studio aur model route saath serve karta hai. Form mein local session marker tabhi milta hai. Origin, Host, same-session aur input size checks pass hone par Ollama call hota hai. Is token ka kisi provider account se relation nahi hai. Model error par fallback automatic nahi hai.

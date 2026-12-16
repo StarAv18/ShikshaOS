@@ -359,3 +359,4 @@ summary {
 #test-value {width:160px}
 table{width:100%;border-collapse:collapse;text-align:left}
 td,th{padding:10px 5px;border-bottom:1px solid #dde5da}
+#local-response{white-space:pre-wrap;overflow-wrap:anywhere}

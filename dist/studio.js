@@ -56,6 +56,7 @@ function learn() {
     "</div>";
   const q = el("query");
   q.value = lastQuery;
+  localTutor(el('ask'),q);
   document.querySelectorAll('.examples button').forEach(b=>b.onclick=()=>{q.value=b.textContent;el('ask').requestSubmit()})
   el("talk").onclick = () =>
     voice.listen(locale(), (text) => {
@@ -501,7 +502,7 @@ lang.onchange = () => {
 };
 render();
 if (
-  "serviceWorker" in navigator &&
+  !document.querySelector('meta[name="local-session"]') && "serviceWorker" in navigator &&
   ["localhost", "127.0.0.1"].includes(location.hostname)
 )
   navigator.serviceWorker
