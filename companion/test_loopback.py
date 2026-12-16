@@ -16,7 +16,7 @@ class Web(unittest.TestCase):
         self.s.shutdown()
         self.s.server_close()
 
-    def send(self, data, **headers):
+    def send(self, data, path="/ask", **headers):
         auth = {
             "Content-Type": "application/json",
             "Origin": "http://" + self.s.authority,
@@ -24,7 +24,7 @@ class Web(unittest.TestCase):
             **headers,
         }
         c = http.client.HTTPConnection(self.s.authority, timeout=5)
-        c.request("POST", "/ask", json.dumps(data), auth)
+        c.request("POST", path, json.dumps(data), auth)
         r = c.getresponse()
         value = r.status, r.read()
         c.close()
@@ -50,3 +50,13 @@ class Web(unittest.TestCase):
         c.close()
         with patch("local_studio.reply", side_effect=RuntimeError("synthetic-error")):
             self.assertEqual(self.send({"question": "test"}), (503, b""))
+
+    def test_no_inference(self):
+        with BUSY, patch("local_studio.reply", side_effect=AssertionError):
+            self.assertIn(b"49", self.send({"question": "७ का वर्ग"}, "/solve")[1])
+            self.assertIsNone(
+                json.loads(self.send({"question": "unknown"}, "/solve")[1])["answer"]
+            )
+            self.assertEqual(
+                self.send({"question": "unknown"}, "/solve", Origin="null")[0], 403
+            )

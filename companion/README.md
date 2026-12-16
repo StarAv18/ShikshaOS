@@ -12,7 +12,7 @@ This experiment sends a learner-selected question to that fixed loopback endpoin
 
 Personal provider code is dormant. Never enter a key in the web application. The Windows adapter uses the optional Python keyring Windows backend and otherwise allows session memory only. There is no packaged or signed native release. A saved credential is not automatically reused after startup.
 
-Before any cloud release, verify the provider terms and intended age group, run Windows tests for save, restart, cancellation, deletion, crash redaction and revocation, add cost estimates and in-flight cancellation, and review the native packaging. Keep cloud connections off without that evidence. Do not spend money to run tests. A user-owned provider receives any future authorised request and could charge that user.
+Before any cloud release, verify the provider terms and intended age group, run Windows tests for save, restart, cancellation, deletion, crash redaction and revocation, validate estimated charges and cancellation with the approved provider, and review the native packaging. Keep cloud connections off without that evidence. Do not spend money to run tests. A user-owned provider receives any future authorised request and could charge that user.
 
 ### Reproduce the CPU test
 
@@ -29,3 +29,24 @@ With the model already running, start `python companion/local_studio.py` and ope
 
 ### Optional Windows check
 In a Windows test session with Python and the keyring package already installed, `companion/windows-check.cmd` runs the Python suite and a credential diagnostic. The diagnostic writes a random throwaway value under a unique test name, reads it in a new Python process and removes just that entry. No API key or cloud service is used. Exit code 2 means the OS backend was unavailable.
+
+### Portable local studio
+
+The default launcher opens a browser. Use `--no-browser` for a terminal session. Keep port 8173 for the same browser storage. A different port starts a separate browser origin. Close the server with Ctrl+C.
+
+**Solve offline** accepts only known templates. Try `त्वरण -2 m/s से 4 m/s 3 s में` or `factor x² + 5x + 6`. A non-match prompts you to edit an example. This action never tries a model. **Ask local model** is separate. In the Tk tutor type `examples` or `मदद` to see supported patterns.
+
+From a clean Git checkout with Python 3.12, Node 22+ and Git, choose an unused output directory outside the repository.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+python -m unittest discover -s companion
+python -m pip install pyinstaller==6.22.3
+python companion/build_studio.py ../portable
+node tests/portable.cjs ../portable/ShikshaOS/ShikshaOS
+```
+
+On Windows append .exe to the last argument. Build on each target OS. Keep the whole output ShikshaOS folder together. The bundled executable runs the loopback studio with its own Python runtime. No model weights, signed installer or Tk credential UI are included. This is a local test build. Windows packaging still needs a passing Windows run.
+
+In the Tk tutor, use Escape or **Cancel request** to interrupt an active model connection. Pending connection establishment can take until the socket timeout. Cancellation discards late answers. It cannot retract work a provider has received. Browser cancellation remains display-only. Cloud UI remains hidden and the personal budget is unset.
