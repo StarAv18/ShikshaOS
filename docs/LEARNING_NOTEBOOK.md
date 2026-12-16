@@ -15,3 +15,6 @@ Stop dabate hi turn number badhta hai. Purana callback late aaye toh ignore karo
 Flight ka vertical displacement y = gt(T−t)/2 hai. t = T/2 par peak gT²/8 milta hai. Pendulum mein length four times se period double hota hai. Small angle assumption ke liye 12 degrees limit rakhi hai.
 ## 5 • Practice and teacher demo
 Accuracy = correct / attempts. Bayesian tracker ka prior 0.5 hai. Slip 0.1, guess 0.2 aur learning 0.1 illustrative hain. Pehla correct answer posterior ko 0.818 aur next estimate ko 0.836 karta hai. Teacher demo sirf generated records se banta hai. Class switch authentication nahi hai.
+
+## 6 • Provider boundary
+Browser mein key store nahi karni. Native Python window se local Ollama ko fixed loopback address pe question jaata hai. Personal cloud gate abhi off hai. Canary ka matlab synthetic value. Test mein provider wahi value return kare toh UI ko generic error milna chahiye. Real Windows vault test abhi pending hai.
