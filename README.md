@@ -52,3 +52,7 @@ Developed by Aman Kumar | IIT Delhi
 ### Offline worked examples
 
 Use Python 3.12 and run `python companion/local_studio.py`. Pick one of ten examples, edit the numbers and choose **Solve offline**. This works without Ollama, an API key or internet access. The separate **Ask local model** option can use a local Ollama installation. The private hosted site is unchanged. See [portable build instructions](companion/README.md). The npm test suite now also requires Python on PATH.
+
+### Recover practice and retry mistakes
+
+Open Progress after a miss. Review the linked prerequisite or retry the same question. Correct retries close the item and preserve both attempts. Learn resumes the last practised topic. Settings → Export JSON saves a local practice backup. On another device open Settings → Restore a lesson backup. Confirm the replacement only after exporting any history you want to keep. Lab scores and notes stay separate.

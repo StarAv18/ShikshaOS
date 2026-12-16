@@ -75,3 +75,11 @@ Socho limit 1000 units hai. Do requests 500 each ki hain. Agar dono pehle balanc
 Test rates par 50 input × 2 + 7 output × 3 = 121 micro-USD. Ye example rates hain. Real provider ki rates aur account usage verify nahi hui. Timeout pe zero charge assume karna galat hai. Usage unknown ho toh next request block hoti hai.
 
 **Interview** — Cancel aur refund alag kyun hain? Socket close karne se app wait karna chhodti hai. Server tak kaam pahunch gaya ho toh execution ho sakta hai. Isliye cancel ke baad bhi missing usage ko unknown rakhte hain. Process lock doosre device ya restart ko cover nahi karta.
+
+### Exact retry aur progress recovery
+
+Maan lo y = (x − 3)² + 2 hai aur x = 3. Galat answer diya toh normal next question mein numbers badal jaate hain. Retry mein same seed rakhne se wahi question milta hai. Bracket zero hai, toh y = 2. Har submission ka alag attempt number hai, lekin question ki pehchaan topic aur seed se hoti hai.
+
+Map mein har missed item ek baar aata hai. Correct retry par entry hat jaati hai. Dono attempts score mein rehte hain. Ek sahi, ek galat aur ek correct retry se 2/3 ≈ 67% accuracy hai. Mastery estimate alag hai. Retry ke turant baad sahi answer long-term learning prove nahi karta.
+
+**Interview** — Purana backup kaise chalega? Pehle har topic ka question seed uske previous attempts ka count tha. Usi rule se old rows migrate ki. Import mein saari rows validate hoti hain. Confirm ke baad storage write successful ho tabhi memory replace hoti hai. Blind merge se repeated imports ka score double ho sakta tha. Browser test mein pehle galat answer diya, phir same question solve karke reload par 2/3 verify kiya.

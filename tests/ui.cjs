@@ -138,3 +138,48 @@ console.log("DOM integration passed with storage enabled and denied");
   assert.equal(w.document.querySelector("#follow"), null);
   w.close();
 }
+
+async function recovery() {
+  const w = mount("index.html"),
+    d = w.document,
+    get = (id) => d.getElementById(id);
+  const go = (path) => {
+    w.location.hash = path;
+    w.onhashchange();
+  };
+  go("practice/3");
+  const question = get("question").textContent;
+  get("answer").value = 999;
+  get("solve").requestSubmit();
+  go("learn");
+  assert.match(get("revisit").textContent, /Squares/);
+  go("retry");
+  assert.equal(get("question").textContent, question);
+  get("answer").value = 1;
+  get("solve").requestSubmit();
+  go("progress");
+  assert(!get("revisit"));
+  assert.match(d.body.textContent, /1 correct in 2/);
+  go("settings");
+  w.confirm = () => true;
+  const input = get("restore");
+  let body = "[[5,false,1]]";
+  Object.defineProperty(input, "files", {
+    value: [{ size: 32, text: async () => body }],
+  });
+  await input.onchange();
+  assert.match(get("notice").textContent, /restored/);
+  body = '[[5,"<img>",1]]';
+  await input.onchange();
+  assert.match(get("notice").textContent, /kept/);
+  go("progress");
+  assert.match(get("revisit").textContent, /Average speed/);
+  go("class");
+  assert(!get("revisit"));
+  w.close();
+  console.log("Retry, restore and rejected import passed");
+}
+recovery().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

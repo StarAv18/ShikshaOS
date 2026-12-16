@@ -236,7 +236,12 @@ function assessment() {
       const entered = el("test-value").valueAsNumber,
         ok = entered === y;
       if (!Number.isFinite(entered)) return;
-      db.record(i, ok);
+      if (!e.currentTarget.isConnected) return;
+      if (!db.record(i, ok, n)) {
+        el("test-entry").textContent =
+          "History full. Export it in Settings before clearing.";
+        return;
+      }
       results.push({ i, n, q, y, ok, entered });
       present();
     };

@@ -8,7 +8,7 @@ const db = tracker({
 const voice = speech(window, (msg) => {
   if (el("notice")) el("notice").textContent = msg;
 });
-let active = 3,
+let active = db.lastTopic() ?? 3,
   frame,
   lastQuery = "",
   group = "A";
@@ -38,6 +38,33 @@ const button = (href, label) =>
   '<a class="btn primary" href="' + href + '">' + label + "</a>";
 const art =
   '<svg class="art" viewBox="0 0 300 250" aria-hidden="true"><defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#729486" stroke-width=".8"/></pattern></defs><rect width="300" height="250" fill="url(#grid)"/><path d="M15 162H285 M150 10V240" stroke="#c9e3d4" stroke-dasharray="5 5"/><path d="M39 10 Q150 404 261 10" stroke="#dcfa98" stroke-width="5" fill="none"/><path d="M60 220 Q167 10 271 205" stroke="#87d5bf" stroke-width="3" stroke-dasharray="5 6" fill="none"/><circle cx="150" cy="207" r="10" fill="#ffb57b"/><circle cx="205" cy="159" r="6" fill="#fff"/></svg>';
+function reviewPanel() {
+  const items = db.missed();
+  if (!items.length) return "";
+  const { i, n } = items[0];
+  const prior = lessons[i][6];
+  return (
+    '<article id="revisit"><small>Retry queue · ' +
+    items.length +
+    "</small><h2>" +
+    lessons[i][0] +
+    "</h2><p>" +
+    languageQuiz(i, n, lang.selectedIndex, quiz(i, n))[0] +
+    '</p><div class="row">' +
+    button(
+      "#retry",
+      ["Retry question", "Dobara karo", "फिर कोशिश करें"][lang.selectedIndex],
+    ) +
+    (prior < 0
+      ? ""
+      : '<a class="btn" href="#lesson/' +
+        prior +
+        '">First review ' +
+        lessons[prior][0] +
+        "</a>") +
+    '</div><p class="muted">A correct retry removes the question. Both attempts count.</p></article>'
+  );
+}
 function learn() {
   const s = db.summary();
   view.innerHTML =
@@ -52,7 +79,9 @@ function learn() {
     " correct</span></div>" +
     button("#practice/" + active, "Practise " + lessons[active][0]) +
     ' <a class="btn" href="#test">Take a 5-question check</a>' +
-    "</article></div>" +
+    "</article>" +
+    reviewPanel() +
+    "</div>" +
     catalog() +
     "</div>";
   const q = el("query");
@@ -163,19 +192,15 @@ function lesson(i) {
 function path(i) {
   return i < 0 ? [] : [...path(lessons[i][6]), i];
 }
-function practice(i) {
+function practice(i, retrySeed) {
   const s = db.summary(i),
-    [q, y, hint] = languageQuiz(
-      i,
-      s.total,
-      lang.selectedIndex,
-      quiz(i, s.total),
-    );
+    seed = retrySeed ?? s.total,
+    [q, y, hint] = languageQuiz(i, seed, lang.selectedIndex, quiz(i, seed));
   view.innerHTML =
     "<small>Practice &nbsp; / &nbsp; " +
     lessons[i][0] +
     '</small><h1>Try it yourself</h1><div class="grid"><div class="stack"><article><div class="between"><small>Question ' +
-    (s.total + 1) +
+    (retrySeed === undefined ? s.total + 1 : "retry") +
     '</small><span class="badge" id="tally">' +
     s.right +
     " / " +
@@ -191,9 +216,14 @@ function practice(i) {
     "</div>";
   el("solve").onsubmit = (e) => {
     e.preventDefault();
-    if (el("check").disabled) return;
+    if (!e.currentTarget.isConnected || el("check").disabled) return;
     const ok = el("answer").valueAsNumber === y;
-    db.record(i, ok);
+    if (!Number.isFinite(el("answer").valueAsNumber)) return;
+    if (!db.record(i, ok, seed)) {
+      el("feedback").textContent =
+        "History full. Export it in Settings before clearing.";
+      return;
+    }
     el("check").disabled = true;
     el("answer").disabled = true;
     el("tally").textContent =
@@ -201,15 +231,30 @@ function practice(i) {
     el("feedback").innerHTML =
       '<div class="example">' +
       (ok ? "Correct! " : "Try this approach. " + hint + " ") +
-      practiceSteps(i, s.total) +
+      practiceSteps(i, seed) +
       " = " +
       y +
       '</div><button id="next" class="primary">Next question →</button>';
+    if (!db.persistent())
+      el("feedback").append(
+        " Session only. Export your progress before closing.",
+      );
+    if (retrySeed !== undefined && !db.missed().length)
+      el("next").textContent = "View progress →";
     el("next").onclick = () => {
-      practice(i);
-      el("answer").focus();
+      if (retrySeed !== undefined) {
+        if (db.missed().length) retry();
+        else location.hash = "progress";
+      } else practice(i);
+      el("answer")?.focus();
     };
   };
+}
+function retry() {
+  const item = db.missed()[0];
+  if (!item) return progress();
+  active = item.i;
+  practice(item.i, item.n);
 }
 function labs() {
   view.innerHTML =
@@ -412,7 +457,9 @@ function progress() {
     s.right / (s.total || 1) +
     '" max="1"></progress><p class="muted">Algebra Lab scores stay in the lab. Topic estimates use an illustrative Bayesian model and are uncalibrated.</p></article><article><small>Suggested review</small>' +
     button("#lesson/" + first.i, lessons[first.i][0]) +
-    "</article><article><small>Prerequisite map</small>" +
+    "</article>" +
+    reviewPanel() +
+    "<article><small>Prerequisite map</small>" +
     graph +
     "</article></div></div>";
 }
@@ -471,7 +518,7 @@ function settings() {
     (db.persistent()
       ? "Saved on this device."
       : "Storage is unavailable. Progress lasts for this session.") +
-    ' Export includes lesson number (0–9), correctness and time in milliseconds. The lab has separate controls.</p><div class="row"><button id="save">Export JSON</button><button id="clear">Clear lesson history</button></div><p id="notice" role="status"></p></article></div>';
+    ' Export includes lesson number (0–9), correctness, time, question seed and attempt number. Keep this file private. The lab has separate controls.</p><div class="row"><button id="save">Export JSON</button><button id="clear">Clear lesson history</button></div><div class="stack"><label for="restore">Restore a lesson backup · JSON up to 2 MB</label><input id="restore" type="file" accept=".json,application/json"><span class="muted">Replaces lesson history after confirmation. Export your current progress first.</span></div><p id="notice" role="status"></p></article></div>';
   el("save").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
@@ -480,6 +527,38 @@ function settings() {
     a.download = "lesson-history.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  const input = el("restore"),
+    status = el("notice");
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    input.disabled = true;
+    const before = db.export();
+    try {
+      if (file.size > 2000000) throw Error();
+      const text = await file.text();
+      if (!input.isConnected || before !== db.export()) return;
+      const restored = db.restore(text, (count, existing) =>
+        confirm(
+          "Replace " +
+            existing +
+            " attempts with " +
+            count +
+            " from this backup?",
+        ),
+      );
+      status.textContent = restored
+        ? "Progress restored. Open Progress to review."
+        : "Restore cancelled.";
+      if (restored) active = db.lastTopic();
+    } catch {
+      status.textContent =
+        "Could not restore. Check the backup and device storage, or reload if another tab changed your history. Existing progress was kept.";
+    } finally {
+      input.value = "";
+      input.disabled = false;
+    }
   };
   el("clear").onclick = () => {
     if (confirm("Clear all lesson practice on this device?")) {
@@ -502,6 +581,7 @@ function render() {
       "lesson",
       "labs",
       "practice",
+      "retry",
       "progress",
       "insights",
       "class",
@@ -516,7 +596,7 @@ function render() {
     ? "labs"
     : page === "insights"
       ? "class"
-      : page === "test"
+      : page === "test" || page === "retry"
         ? "practice"
         : page === "lesson"
           ? "learn"
@@ -531,6 +611,7 @@ function render() {
   const screens = {
     experiment: () => experiment(/^[0-4]$/.test(i) ? Number(i) : 0),
     test: assessment,
+    retry,
     learn,
     lesson,
     labs,
