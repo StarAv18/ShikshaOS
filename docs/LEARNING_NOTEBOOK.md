@@ -36,3 +36,6 @@ Browser mein key store nahi karni. Native Python window se local Ollama ko fixed
 ## Local model experiment • 16 December
 Qwen 0.5B CPU par run hua. Pehle 180 tokens mein answer cut gaya. Short prompt ke baad bhi 2 second pendulum ka period length quadruple karne par model ne 1 s bola. Sahi answer 2 × √4 = 4 s hai. Isliye narrow numeric patterns ko solver pe route kiya. Unsupported prompts pe draft label hai. Model ko raw score dene ka right nahi hai.
 Speech test mein 6 known synthetic English words aur fixed grammar the. Real microphone, accents aur noisy rooms ka result isse prove nahi hota.
+
+## Checked maths and revision
+User ke input ko eval nahi karna. Strict pattern se numbers nikalo. Monic quadratic mein D = b² − 4c hai. Example x² + 5x + 6 mein D = 1, isliye roots −2 aur −3 hain. Assessment pehle overdue, phir unattempted, phir upcoming topics choose karta hai. Score har submission par sirf ek baar save hota hai.

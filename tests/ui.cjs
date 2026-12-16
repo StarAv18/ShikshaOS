@@ -75,3 +75,16 @@ for (const denied of [false, true]) {
   a.close();
 }
 console.log("DOM integration passed with storage enabled and denied");
+{
+ const w=mount('index.html'),d=w.document
+ d.querySelector('.examples button').click()
+ assert.match(d.querySelector('#results').textContent,/12 m\/s/)
+ w.location.hash='test';w.onhashchange()
+ for(let i=0;i<5;i++){
+  d.querySelector('#test-value').value=0
+  d.querySelector('#test-entry').requestSubmit()
+ }
+ assert.match(d.body.textContent,/Review your work/)
+ assert.equal(JSON.parse(w.localStorage.getItem('records-v1')).length,5)
+ w.close()
+}
