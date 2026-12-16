@@ -1,0 +1,11 @@
+# Learning studio architecture
+
+The browser loads static files. studio.js routes hash navigation, draws native SVG plots and binds forms. core.js contains the trilingual cards, sparse term weights, phrase dictionary and quiz templates. The directed prerequisite graph is acyclic by construction. Scores rank complete cards. The app does not generate citations or send questions to a model.
+
+Voice requests use local recognition only. The application asks for a single utterance, lets the learner edit the transcript and requires explicit search. Synthesis filters to local voices. Stop invalidates earlier callbacks. Unsupported devices retain text access.
+
+progress.js reads records-v1 as ordered triples of topic index, correctness and timestamp. It replays them in order to compute per-topic estimates and due dates. The explanation key stores a language preference. The lab reads a separate practice pair. No usernames or raw questions are saved in these entries. The teacher fixture reads neither record set. This is separation of demo inputs, not a multi-user security boundary.
+
+The service worker is enabled on dedicated localhost origins only. It fetches an allowlist of static files without credentials and rejects private or non-cacheable responses. Bump the cache version for any asset change. The private hosting endpoint remains online-only.
+
+The Tk desktop experiment has no browser bridge. Network destinations are fixed. See companion/README.md for release blockers.

@@ -1,1 +1,7 @@
-Static lab only. No app API, inference, managed database, paid CI or keys. All cloud extensions disabled. Verify account limits separately before enabling any additional service.
+# Owner spend ceiling • INR 0
+
+The web application has no inference endpoint, developer keys, hosted database, paid runner or billing SDK. The existing private static host is retained. No separate paid infrastructure or automatic upgrades are authorised. Monitor platform availability separately. Hosting availability is not guaranteed.
+
+All additional metered services are off. Require documented provider-enforced free-only caps, dated account verification and an atomic quota reservation before enabling shared cloud access. Warn at 75%, deny at 90% including pending work, and deny on unknown usage. The helper tests the arithmetic only. No cloud allowance has been enabled.
+
+Native local inference requires the user's existing Ollama process and installed local model. Personal BYOK remains off. Never route failures to a paid model. Verify provider terms, consent, cost disclosure and Windows storage before release. No live paid requests in CI or testing.

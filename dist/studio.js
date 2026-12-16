@@ -1,0 +1,504 @@
+const el = (id) => document.getElementById(id),
+  view = el("view"),
+  lang = el("language");
+const db = tracker({
+  load: () => localStorage.getItem("records-v1"),
+  save: (s) => localStorage.setItem("records-v1", s),
+});
+const voice = speech(window, (msg) => {
+  if (el("notice")) el("notice").textContent = msg;
+});
+let active = 3,
+  frame,
+  lastQuery = "",
+  group = "A";
+try {
+  lang.selectedIndex = Math.max(
+    0,
+    ["English", "Hinglish", "हिन्दी"].indexOf(
+      localStorage.getItem("explanation"),
+    ),
+  );
+} catch {}
+const locale = () => (lang.selectedIndex ? "hi-IN" : "en-IN");
+const num = (i) => String(i + 1).padStart(2, "0");
+const lessonLink = (i) =>
+  '<a class="tile" href="#lesson/' +
+  i +
+  '"><i>' +
+  num(i) +
+  "</i>" +
+  lessons[i][0] +
+  "<span>↗</span></a>";
+const catalog = () =>
+  "<article><small>Field notes · 10 lessons</small>" +
+  lessons.map((_, i) => lessonLink(i)).join("") +
+  "</article>";
+const button = (href, label) =>
+  '<a class="btn primary" href="' + href + '">' + label + "</a>";
+const art =
+  '<svg class="art" viewBox="0 0 300 250" aria-hidden="true"><defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#729486" stroke-width=".8"/></pattern></defs><rect width="300" height="250" fill="url(#grid)"/><path d="M15 162H285 M150 10V240" stroke="#c9e3d4" stroke-dasharray="5 5"/><path d="M39 10 Q150 404 261 10" stroke="#dcfa98" stroke-width="5" fill="none"/><path d="M60 220 Q167 10 271 205" stroke="#87d5bf" stroke-width="3" stroke-dasharray="5 6" fill="none"/><circle cx="150" cy="207" r="10" fill="#ffb57b"/><circle cx="205" cy="159" r="6" fill="#fff"/></svg>';
+function learn() {
+  const s = db.summary();
+  view.innerHTML =
+    '<small>Learning studio &nbsp; / &nbsp; Maths &amp; physics</small><h1>What will you explore?</h1><div class="grid"><div class="stack"><div class="hero">' +
+    art +
+    "<small>Interactive lab &nbsp; / &nbsp; Algebra</small><h2>Shape a parabola</h2><p>Move the turning point and predict where the curve will go.</p>" +
+    button("algebra.html", "Open lab →") +
+    '</div><article><h2>Ask a question</h2><p class="muted">Search original lesson notes on this device. Try English, Hindi or Hinglish.</p><form class="row" id="ask"><input id="query" type="search" required maxlength="250" aria-label="Lesson question" placeholder="What is a turning point?"><button class="primary">Search</button><button type="button" id="talk">Speak</button><button type="button" id="stop">Stop</button></form><div id="notice" role="status" class="notice"></div><div id="results" aria-live="polite"></div></article><article><div class="between"><h3>Lesson practice</h3><span class="badge">' +
+    s.right +
+    " / " +
+    s.total +
+    " correct</span></div>" +
+    button("#practice/" + active, "Practise " + lessons[active][0]) +
+    "</article></div>" +
+    catalog() +
+    "</div>";
+  const q = el("query");
+  q.value = lastQuery;
+  el("talk").onclick = () =>
+    voice.listen(locale(), (text) => {
+      q.value = text;
+      q.focus();
+    });
+  el("stop").onclick = () => {
+    voice.stop();
+    el("notice").textContent = "Stopped.";
+  };
+  el("ask").onsubmit = (e) => {
+    e.preventDefault();
+    voice.stop();
+    el("notice").textContent = "";
+    lastQuery = q.value.trim();
+    const matches = search(lastQuery),
+      i = matches[0];
+    el("results").innerHTML = matches.length
+      ? '<div class="example">' +
+        lessons[i][2 + lang.selectedIndex] +
+        "<br><b>" +
+        lessons[i][5] +
+        "</b></div><small>Source · Original field note</small>" +
+        lessonLink(i) +
+        (lessons[i][6] >= 0
+          ? "<details><summary>Review the prerequisite</summary>" +
+            lessonLink(lessons[i][6]) +
+            "</details>"
+          : "") +
+        matches.slice(1, 3).map(lessonLink).join("")
+      : "<p>These notes do not cover that question. Choose a lesson or try another topic.</p>";
+  };
+  if (lastQuery) el("ask").requestSubmit();
+}
+function lesson(i) {
+  const l = lessons[i],
+    text = l[2 + lang.selectedIndex],
+    pre = l[6];
+  const lab = { 3: "algebra.html", 8: "#flight", 9: "#swing" }[i];
+  view.innerHTML =
+    "<small>Field note " +
+    num(i) +
+    " / 10</small><h1>" +
+    l[0] +
+    '</h1><div class="grid"><div class="stack"><article><small>01 &nbsp; Key idea</small><h2>' +
+    text +
+    '</h2><div class="example">' +
+    l[5] +
+    '</div><div class="row"><button id="read">Read aloud</button><button id="stop">Stop</button></div><div class="notice" id="notice" role="status"></div></article><article><small>02 &nbsp; Apply it</small><div class="row">' +
+    button("#practice/" + i, "Try a question") +
+    (lab ? button(lab, "Open lab") : "") +
+    "</div></article></div><article><small>Learning path · study in order</small>" +
+    path(i).map(lessonLink).join("") +
+    '<p class="muted">' +
+    (pre < 0
+      ? "This is a foundation lesson."
+      : "Review " + lessons[pre][0] + " first if you get stuck.") +
+    "</p></article></div>";
+  el("read").onclick = () => voice.read(text, locale());
+  el("stop").onclick = () => {
+    voice.stop();
+    el("notice").textContent = "Stopped.";
+  };
+}
+function path(i) {
+  return i < 0 ? [] : [...path(lessons[i][6]), i];
+}
+function practice(i) {
+  const s = db.summary(i),
+    [q, y, hint] = quiz(i, s.total);
+  view.innerHTML =
+    "<small>Practice &nbsp; / &nbsp; " +
+    lessons[i][0] +
+    '</small><h1>Try it yourself</h1><div class="grid"><div class="stack"><article><div class="between"><small>Question ' +
+    (s.total + 1) +
+    '</small><span class="badge" id="tally">' +
+    s.right +
+    " / " +
+    s.total +
+    ' correct</span></div><p id="question">' +
+    q +
+    '</p><form class="row" id="solve"><input type="number" step="any" aria-label="Numeric answer" placeholder="Your answer" required id="answer"><button id="check" class="primary">Check answer</button></form><details><summary>Show one hint</summary>' +
+    hint +
+    '</details><div id="feedback" role="status"></div></article><div>' +
+    button("#lesson/" + i, "Review lesson") +
+    "</div></div>" +
+    catalog() +
+    "</div>";
+  el("solve").onsubmit = (e) => {
+    e.preventDefault();
+    if (el("check").disabled) return;
+    const ok = el("answer").valueAsNumber === y;
+    db.record(i, ok);
+    el("check").disabled = true;
+    el("answer").disabled = true;
+    el("tally").textContent =
+      s.right + Number(ok) + " / " + (s.total + 1) + " correct";
+    el("feedback").innerHTML =
+      '<div class="example">' +
+      (ok ? "Correct! " : "Try this approach. " + hint + " ") +
+      "Answer = " +
+      y +
+      '</div><button id="next" class="primary">Next question →</button>';
+    el("next").onclick = () => {
+      practice(i);
+      el("answer").focus();
+    };
+  };
+}
+function labs() {
+  view.innerHTML =
+    '<small>Experiment library</small><h1>Interactive labs</h1><div class="stack">' +
+    [
+      ["Quadratic curves", "Change the vertex and curvature.", "algebra.html"],
+      [
+        "Projectile motion",
+        "Compare launch angles on Earth and the Moon.",
+        "#flight",
+      ],
+      ["Pendulum", "How does length change the time per swing?", "#swing"],
+    ]
+      .map(
+        ([title, desc, url], j) =>
+          "<article><small>Experiment 0" +
+          (j + 1) +
+          "</small><h2>" +
+          title +
+          "</h2><p>" +
+          desc +
+          "</p>" +
+          button(url, "Open lab →") +
+          "</article>",
+      )
+      .join("") +
+    "</div>";
+}
+function lab(kind) {
+  const fly = kind === "flight",
+    index = fly ? 8 : 9;
+  const inputs = fly
+    ? [
+        ["Speed (m/s)", 1, 40, 15, 1],
+        ["Angle (°)", 1, 85, 45, 1],
+      ]
+    : [
+        ["Length (m)", 0.25, 3, 1, 0.05],
+        ["Amplitude (°)", 1, 12, 8, 1],
+      ];
+  inputs.push(["Gravity (m/s²)", 1, 25, 9.81, 0.01]);
+  view.innerHTML =
+    '<small><a href="#labs">← Labs</a> / Mechanics</small><h1>' +
+    lessons[index][0] +
+    '</h1><div class="grid"><article><div id="metrics" class="between"></div><svg class="plot" viewBox="0 0 500 260" role="img" aria-label="' +
+    lessons[index][0] +
+    ' simulation"><path d="M20 230H480" stroke="#719988"/><path id="trail" fill="none" stroke="#16826a" stroke-width="3" stroke-dasharray="6 5"/><path id="rod" stroke="#174f42" stroke-width="3"/><circle id="dot" r="10" fill="#ffad6a" stroke="#183b34"/></svg><div class="row"><button id="run">Play</button><button id="reset">Reset</button><button id="moon">Moon gravity</button></div></article><article><h2>Parameters</h2><div class="controls">' +
+    inputs
+      .map(
+        ([name, min, max, val, step], j) =>
+          "<label>" +
+          name +
+          ' · <output id="out' +
+          j +
+          '"></output><input id="in' +
+          j +
+          '" type="range" min="' +
+          min +
+          '" max="' +
+          max +
+          '" value="' +
+          val +
+          '" step="' +
+          step +
+          '"></label>',
+      )
+      .join("") +
+    '</div><p class="muted">' +
+    (fly
+      ? "Level ground, no drag. Axes auto-scale independently."
+      : "Small-angle approximation. The bob follows an ideal arc.") +
+    "</p>" +
+    button("#lesson/" + index, "See the formula") +
+    "</article></div>";
+  const controls = inputs.map((_, j) => el("in" + j));
+  let running = false,
+    time = 0,
+    prev = 0;
+  function draw() {
+    const [v, a, g] = controls.map((c, j) => {
+      el("out" + j).value = c.value;
+      return +c.value;
+    });
+    const s = simulate(kind, v, a, g, time);
+    let x, y;
+    if (fly) {
+      const w = (440 * s.range) / Math.max(20, s.range),
+        h = (190 * s.peak) / Math.max(10, s.peak);
+      x = 25 + (w * s.x) / s.range;
+      y = 230 - (h * s.y) / s.peak;
+      el("trail").setAttribute(
+        "d",
+        "M25 230 q" + w / 2 + " " + -2 * h + " " + w + " 0",
+      );
+    } else {
+      const L = 65 * v;
+      x = 250 + L * Math.sin(s.phi);
+      y = 20 + L * Math.cos(s.phi);
+      el("rod").setAttribute("d", "M250 20L" + x + " " + y);
+    }
+    el("dot").setAttribute("cx", x);
+    el("dot").setAttribute("cy", y);
+    el("metrics").innerHTML =
+      "<b>" +
+      (fly ? "Flight " : "Period ") +
+      s.duration.toFixed(2) +
+      " s</b>" +
+      (fly
+        ? "Range " +
+          s.range.toFixed(2) +
+          " m · Peak " +
+          s.peak.toFixed(2) +
+          " m"
+        : "Angle " + ((s.phi * 180) / Math.PI).toFixed(1) + "°");
+  }
+  function tick(now) {
+    time += (now - prev) / 1000;
+    prev = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+  function toggle() {
+    running = !running;
+    el("run").textContent = running ? "Pause" : "Play";
+    if (running) {
+      prev = performance.now();
+      frame = requestAnimationFrame(tick);
+    } else cancelAnimationFrame(frame);
+  }
+  el("run").onclick = toggle;
+  el("reset").onclick = () => {
+    if (running) toggle();
+    controls.forEach((c) => (c.value = c.defaultValue));
+    time = 0;
+    draw();
+  };
+  el("moon").onclick = () => {
+    controls[2].value = "1.62";
+    draw();
+  };
+  controls.forEach(
+    (c) =>
+      (c.oninput = () => {
+        time = 0;
+        draw();
+      }),
+  );
+  draw();
+}
+function progress() {
+  const s = db.summary();
+  const topics = lessons
+    .map((l, i) => ({ ...db.summary(i), i }))
+    .sort((a, b) => (a.due || Infinity) - (b.due || Infinity));
+  const first = topics[0];
+  const graph = lessons
+    .map(
+      (l, i) =>
+        '<a class="tile" href="#lesson/' +
+        i +
+        '">' +
+        (l[6] < 0 ? "Start" : lessons[l[6]][0]) +
+        " → " +
+        l[0] +
+        "</a>",
+    )
+    .join("");
+  view.innerHTML =
+    '<small>On this device</small><h1>Your progress</h1><div class="grid"><article><h2>Revision calendar</h2><p class="muted">Next review after 1, 3 or 7 days. A miss resets the interval.</p>' +
+    topics
+      .map(
+        ({ i, p, due, total, right }) =>
+          '<a class="tile" href="#practice/' +
+          i +
+          '">' +
+          lessons[i][0] +
+          "<span>" +
+          (total
+            ? right +
+              "/" +
+              total +
+              " · " +
+              Math.round(100 * p) +
+              "% est. · " +
+              new Date(due).toLocaleDateString()
+            : "Start →") +
+          "</span></a>",
+      )
+      .join("") +
+    '</article><div class="stack"><article><small>Lesson practice accuracy</small><div class="big">' +
+    (s.total ? Math.round((100 * s.right) / s.total) + "%" : "—") +
+    "</div><p>" +
+    s.right +
+    " correct in " +
+    s.total +
+    ' answers</p><progress value="' +
+    s.right / (s.total || 1) +
+    '" max="1"></progress><p class="muted">Algebra Lab scores stay in the lab. Topic estimates use an illustrative Bayesian model and are uncalibrated.</p></article><article><small>Suggested review</small>' +
+    button("#lesson/" + first.i, lessons[first.i][0]) +
+    "</article><article><small>Prerequisite map</small>" +
+    graph +
+    "</article></div></div>";
+}
+function teacher() {
+  const rows = cohort(group),
+    weekly = rows.filter((r) => r.gap < 7).length,
+    flag = rows.filter((r) => r.gap >= 7 || r.right <= 5);
+  view.innerHTML =
+    '<small>Synthetic classroom · no student records</small><h1>Teacher demo</h1><div class="grid"><article><div class="between"><h2>Class ' +
+    group +
+    '</h2><button id="swap">Switch class</button></div><p>12 sample learners · ' +
+    rows.reduce((sum, r) => sum + r.right, 0) +
+    " correct out of 120</p><label>Active in the last week · " +
+    weekly +
+    ' / 12<progress max="12" value="' +
+    weekly +
+    '"></progress></label><div class="table"><b>ID</b><b>Score</b><b>Days away</b><b>Review</b></div>' +
+    rows
+      .map(
+        (r) =>
+          '<div class="table"><span>' +
+          r.label +
+          "</span><span>" +
+          r.right +
+          "/10</span><span>" +
+          r.gap +
+          "</span><span>" +
+          lessons[r.topic][0] +
+          "</span></div>",
+      )
+      .join("") +
+    "</article><article><small>Illustrative rule</small><h2>" +
+    flag.length +
+    " suggested check-ins</h2><p>Offer help after a week away or a score of 5/10 or less. These are fictional examples.</p>" +
+    flag
+      .map(
+        (r) =>
+          '<a class="tile" href="#lesson/' +
+          r.topic +
+          '">' +
+          r.label +
+          " · Review " +
+          lessons[r.topic][0] +
+          " →</a>",
+      )
+      .join("") +
+    "</article></div>";
+  el("swap").onclick = () => {
+    group = group === "A" ? "B" : "A";
+    teacher();
+  };
+}
+function settings() {
+  view.innerHTML =
+    '<small>Settings</small><h1>Device &amp; privacy</h1><div class="stack"><article><h2>Local lessons</h2><p>Lesson search, practice and simulations run here. Cloud AI is off. Speech requires local device support. You can always type.</p><p>Never enter API keys here. Provider experiments are isolated in the desktop source.</p></article><article><h2>Practice history</h2><p>' +
+    (db.persistent()
+      ? "Saved on this device."
+      : "Storage is unavailable. Progress lasts for this session.") +
+    ' Export includes lesson number (0–9), correctness and time in milliseconds. The lab has separate controls.</p><div class="row"><button id="save">Export JSON</button><button id="clear">Clear lesson history</button></div><p id="notice" role="status"></p></article></div>';
+  el("save").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([db.export()], { type: "application/json" }),
+    );
+    a.download = "lesson-history.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  el("clear").onclick = () => {
+    if (confirm("Clear all lesson practice on this device?")) {
+      db.clear();
+      el("notice").textContent = db.persistent()
+        ? "Lesson history cleared."
+        : "Cleared in memory. Check browser storage separately.";
+    }
+  };
+}
+function render() {
+  voice.stop();
+  cancelAnimationFrame(frame);
+  let [page, i] = location.hash.slice(1).split("/");
+  if (
+    ![
+      "learn",
+      "lesson",
+      "labs",
+      "practice",
+      "progress",
+      "class",
+      "settings",
+      "flight",
+      "swing",
+    ].includes(page)
+  )
+    page = "learn";
+  if (/^\d$/.test(i)) active = Number(i);
+  const section = ["flight", "swing"].includes(page)
+    ? "labs"
+    : page === "lesson"
+      ? "learn"
+      : page;
+  document
+    .querySelectorAll("nav a")
+    .forEach((a) =>
+      a.hash === "#" + section
+        ? a.setAttribute("aria-current", "page")
+        : a.removeAttribute("aria-current"),
+    );
+  const screens = {
+    learn,
+    lesson,
+    labs,
+    practice,
+    progress,
+    class: teacher,
+    settings,
+    flight: () => lab("flight"),
+    swing: () => lab("swing"),
+  };
+  screens[page](active);
+  window.scrollTo(0, 0);
+}
+window.onhashchange = render;
+lang.onchange = () => {
+  try {
+    localStorage.setItem("explanation", lang.value);
+  } catch {}
+  render();
+};
+render();
+if (
+  "serviceWorker" in navigator &&
+  ["localhost", "127.0.0.1"].includes(location.hostname)
+)
+  navigator.serviceWorker
+    .register("./sw.js")
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => (el("mode").textContent = "Device mode · Offline pack ready"))
+    .catch(() => (el("mode").textContent = "Device mode · Cache unavailable"));

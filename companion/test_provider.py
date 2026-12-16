@@ -1,0 +1,49 @@
+import unittest
+from unittest.mock import patch,Mock
+import provider as p
+
+class Checks(unittest.TestCase):
+    def test_limits(self):
+        self.assertEqual(p.quota(100,74,0,1),'warn')
+        self.assertEqual(p.quota(100,88,1,1),'stop')
+        self.assertEqual(p.quota(None,0,0,1),'stop')
+
+    def test_storage(self):
+        v=p.Vault()
+        v.backend=None
+        v.set('canary',False)
+        self.assertEqual(v.get(),'canary')
+        v.clear()
+        self.assertFalse(v.get())
+        with self.assertRaises(p.Unavailable):
+            v.set('canary',True)
+
+    @patch('provider.exchange')
+    def test_modes(self,send):
+        v=Mock()
+        v.get.return_value='canary'
+        with self.assertRaises(p.Unavailable):
+            p.ask('x','personal',v,approved=True)
+        send.assert_not_called()
+        send.return_value={'response':'ok'}
+        self.assertEqual(p.ask('x','local',v),'ok')
+        v.get.assert_not_called()
+        with patch('provider.CLOUD_VERIFIED',True):
+            with self.assertRaises(p.Unavailable):
+                p.ask('x','personal',v)
+            send.return_value={'output':[{'type':'message','content':[{'type':'output_text','text':'canary'}]}]}
+            with self.assertRaises(p.Unavailable):
+                p.ask('x','personal',v,approved=True)
+            send.side_effect=TimeoutError('canary')
+            with self.assertRaises(p.Unavailable) as error:
+                p.ask('x','personal',v,approved=True)
+            self.assertNotIn('canary',str(error.exception))
+        self.assertEqual(send.call_count,3)
+
+    @patch('provider.http.client.HTTPSConnection')
+    def test_denied(self,client):
+        for code in (301,401,429,500):
+            client.return_value.getresponse.return_value.status=code
+            with self.assertRaises(p.Unavailable):
+                p.exchange(True,{}, {})
+            client.assert_called_with('api.openai.com',timeout=30)

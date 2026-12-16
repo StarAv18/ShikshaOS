@@ -1,0 +1,6 @@
+# Release and recovery
+
+1. Run the README checks from a clean tree. Verify the candidate branch and review changes for credentials. Record any skipped device checks separately.
+2. Compare the deployed dist directory against the reviewed GitHub revision byte for byte. Publish static files only to the existing private host. Preserve audience, project identity and billing settings. Do not upload tests, secrets, desktop sources or dependency directories as public web assets.
+3. Open the authorised site. Search for jhula, open the source, switch language, answer a practice question, inspect progress and change a lab parameter. Test with synthetic input. Report a login wall separately from a functional failure.
+4. If a regression breaks learning, restore the last verified hosting version. The initial Algebra Lab source revision was ffd93401315b47d3848e19f4998f62c73190ea82. Revert the offending source change on a repair branch, rerun checks and compare assets. Do not rewrite main or clear student history.

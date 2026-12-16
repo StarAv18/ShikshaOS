@@ -1,0 +1,77 @@
+// DOM-level component tests. Browser and OS integration are separate.
+const { JSDOM } = require("jsdom"),
+  fs = require("node:fs"),
+  assert = require("node:assert/strict");
+function mount(page, deny = false) {
+  const doc = new JSDOM(fs.readFileSync("dist/" + page, "utf8"), {
+    url: "https://example.org/",
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+  });
+  const w = doc.window;
+  w.scrollTo = () => {};
+  if (deny)
+    Object.defineProperty(w, "localStorage", {
+      get() {
+        throw Error("denied");
+      },
+    });
+  const scripts = [...w.document.querySelectorAll("script[src]")].map((n) =>
+    fs.readFileSync("dist/" + n.getAttribute("src"), "utf8"),
+  );
+  w.eval(scripts.join("\n;\n"));
+  return w;
+}
+for (const denied of [false, true]) {
+  const w = mount("index.html", denied),
+    d = w.document,
+    $ = (id) => d.getElementById(id);
+  const go = (hash) => {
+    w.location.hash = hash;
+    w.onhashchange();
+  };
+  $("query").value = "jhula";
+  $("ask").requestSubmit();
+  assert.match($("results").textContent, /Pendulum/);
+  $("query").value = "<img src=x onerror=alert(1)>";
+  $("ask").requestSubmit();
+  assert(!$("results").querySelector("img"));
+  $("language").selectedIndex = 2;
+  $("language").onchange();
+  go("lesson/3");
+  assert.match(d.body.textContent, /शीर्ष/);
+  go("practice/3");
+  $("answer").value = 1;
+  $("solve").requestSubmit();
+  assert.equal($("tally").textContent, "1 / 1 correct");
+  $("next").click();
+  $("answer").value = 999;
+  $("solve").requestSubmit();
+  go("progress");
+  assert.match(d.body.textContent, /1 correct in 2/);
+  go("class");
+  $("swap").click();
+  assert.match(d.body.textContent, /Class B/);
+  assert(!d.body.textContent.includes("1 correct in 2"));
+  for (const kind of ["flight", "swing"]) {
+    go(kind);
+    const before = $("metrics").textContent;
+    $("moon").click();
+    assert.notEqual(before, $("metrics").textContent);
+    $("run").click();
+    $("reset").click();
+    assert.equal(before, $("metrics").textContent);
+  }
+  go("settings");
+  w.confirm = () => true;
+  $("clear").click();
+  go("progress");
+  assert.match(d.body.textContent, /0 correct in 0/);
+  w.close();
+  const a = mount("algebra.html", denied);
+  a.document.querySelector("input[type=number]").value = -1;
+  a.document.querySelector("form").requestSubmit();
+  assert.equal(a.document.querySelector("#score").textContent, "1 / 1");
+  a.close();
+}
+console.log("DOM integration passed with storage enabled and denied");
