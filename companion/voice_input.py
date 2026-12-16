@@ -2,6 +2,7 @@
 
 import sys
 import wave
+from array import array
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,8 +20,29 @@ RATE = 16000
 SECONDS = 4
 
 
+def audible(pcm):
+    samples = memoryview(pcm).cast("h")
+    return sum(x * x for x in samples) > 50**2 * len(samples)
+
+
+def resample(pcm, rate):
+    """Linear interpolation for short PCM topic clips, little-endian WAV to native PCM."""
+    samples = array("h", pcm)
+    if sys.byteorder == "big":
+        samples.byteswap()
+    if rate == RATE:
+        return samples.tobytes()
+    result = array("h")
+    for pos in range(0, len(samples) * RATE, rate):
+        left, fraction = divmod(pos, RATE)
+        right = min(left + 1, len(samples) - 1)
+        result.append(
+            (samples[left] * (RATE - fraction) + samples[right] * fraction) // RATE
+        )
+    return result.tobytes()
+
+
 def wav_pcm(file):
-    import audioop
 
     path = Path(file)
     if not path.is_file() or path.stat().st_size > 2000000:
@@ -38,7 +60,7 @@ def wav_pcm(file):
         pcm = source.readframes(count)
         if len(pcm) != count * 2:
             raise ValueError()
-        return audioop.ratecv(pcm, 2, 1, rate, RATE, None)[0]
+        return resample(pcm, rate)
 
 
 @lru_cache(maxsize=1)
@@ -55,14 +77,8 @@ def decoder():
 
 
 def recognize(pcm):
-    import audioop
 
-    if (
-        not pcm
-        or len(pcm) % 2
-        or len(pcm) > RATE * SECONDS * 2
-        or audioop.rms(pcm, 2) <= 50
-    ):
+    if not pcm or len(pcm) % 2 or len(pcm) > RATE * SECONDS * 2 or not audible(pcm):
         raise ValueError()
     model = decoder()
     model.start_utt()

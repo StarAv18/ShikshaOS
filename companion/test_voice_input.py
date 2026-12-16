@@ -1,16 +1,23 @@
+import struct
 import tempfile
 import unittest
 import wave
-from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from provider import Cancellation
-from voice_input import RATE, SECONDS, read_blocks, recognize, wav_pcm
+from voice_input import (
+    RATE,
+    SECONDS,
+    audible,
+    read_blocks,
+    recognize,
+    resample,
+    wav_pcm,
+)
 
 
 class Voice(unittest.TestCase):
-    @unittest.skipUnless(find_spec("audioop"), "Python 3.12 audio module required")
     def test_wav(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "input.wav"
@@ -45,3 +52,13 @@ class Voice(unittest.TestCase):
             read_blocks(sd, Cancellation())
         mic.read.return_value = (bytes(RATE // 5), False)
         self.assertEqual(len(read_blocks(sd, Cancellation())), 2 * RATE * SECONDS)
+
+    def test_interpolation(self):
+        raw = struct.pack("<hhh", -200, 0, 200)
+        self.assertEqual(
+            struct.unpack("6h", resample(raw, 8000)), (-200, -100, 0, 100, 200, 200)
+        )
+        self.assertEqual(struct.unpack("2h", resample(raw, 32000)), (-200, 200))
+        self.assertEqual(struct.unpack("3h", resample(raw, 16000)), (-200, 0, 200))
+        self.assertFalse(audible(struct.pack("h", 50)))
+        self.assertTrue(audible(struct.pack("h", -51)))

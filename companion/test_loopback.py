@@ -60,3 +60,82 @@ class Web(unittest.TestCase):
             self.assertEqual(
                 self.send({"question": "unknown"}, "/solve", Origin="null")[0], 403
             )
+
+    def test_disconnect_frees_model(self):
+        import socket
+        from concurrent.futures import ThreadPoolExecutor
+
+        original = http.client.HTTPConnection
+
+        def headers():
+            return {
+                "Origin": "http://" + self.s.authority,
+                "X-Studio-Session": self.s.session,
+                "Content-Type": "application/json",
+            }
+
+        with socket.socket() as listener, ThreadPoolExecutor(1) as pool:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            listener.settimeout(4)
+
+            def connect(host, *args, **kwargs):
+                if host == "127.0.0.1" and args and args[0] == 11434:
+                    return original(*listener.getsockname(), timeout=4)
+                return original(host, *args, **kwargs)
+
+            with patch("provider.http.client.HTTPConnection", side_effect=connect):
+                browser = original(self.s.authority, timeout=3)
+                browser.request(
+                    "POST",
+                    "/ask",
+                    json.dumps({"question": "Explain a parabola"}),
+                    headers(),
+                )
+                peer, _ = listener.accept()
+                with peer:
+                    peer.settimeout(3)
+                    request = b""
+                    while b"\r\n\r\n" not in request:
+                        packet = peer.recv(4096)
+                        self.assertTrue(packet)
+                        request += packet
+                    self.assertIn(b"POST /api/generate", request)
+                    self.assertEqual(self.send({"question": "test"})[0], 429)
+                    self.assertIn(
+                        b"= 16", self.send({"question": "4 squared"}, "/solve")[1]
+                    )
+                    browser.close()
+
+                    def wait_for_close():
+                        while peer.recv(4096):
+                            pass
+
+                    pool.submit(wait_for_close).result(timeout=2)
+                    self.assertTrue(BUSY.acquire(timeout=2))
+                    BUSY.release()
+                    self.assertIn(b"= 25", self.send({"question": "5 squared"})[1])
+
+    def test_bad_frames(self):
+        self.assertEqual(
+            self.send({"question": "foo"}, **{"Transfer-Encoding": "chunked"})[0], 400
+        )
+        self.assertEqual(
+            self.send({"question": "foo"}, **{"Content-Length": "-4"})[0], 413
+        )
+
+    def test_unexpected_asset(self):
+        import tempfile
+        from pathlib import Path
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("local_studio.ROOT", Path(tmp)),
+        ):
+            Path(tmp, "notes.txt").write_text("synthetic")
+            c = http.client.HTTPConnection(self.s.authority, timeout=3)
+            c.request("GET", "/notes.txt")
+            response = c.getresponse()
+            self.assertEqual(response.status, 404)
+            self.assertEqual(response.read(), b"")
+            c.close()

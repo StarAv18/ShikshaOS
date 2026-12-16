@@ -19,3 +19,5 @@ Implemented and checked locally through all seven prototype milestones, with the
 Device follow-up — portable Linux studio and offline lesson templates implemented. Windows packaging and real credential persistence still require Windows evidence. The portable studio does not enable personal cloud access.
 
 Revision and recovery now include exact-item retries, prerequisite links, last-topic resume and local history restoration. The optional Tk tutor supports English topic suggestions from local audio. Physical recordings, Windows checks, authenticated production interaction and live user-owned provider validation still need independent evidence.
+
+The local desktop release now has a basic and an optional voice build. Linux executable checks passed without a display. A Windows helper and separate display check are available. Require observed Windows results before claiming platform support. Sign-in, microphone, eligibility and live provider gates remain unchanged.

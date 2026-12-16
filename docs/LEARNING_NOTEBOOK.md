@@ -101,3 +101,15 @@ Top result ke direct prerequisites ko ek baar add karke maximum four cards rakht
 **Bug** — “speed of light” ko speed lesson mil raha tha jabki usme light ki speed nahi di gayi. Ab is query par app coverage ki kami batata hai. Aise explicit exclusions har unsupported question ko catch nahi kar sakte. Isi liye retrieved text ko closest lesson bolte hain.
 
 **Interview** — Hash kya prove karta hai? SHA-256 badla toh stored passage ya metadata badla. Galat fact ka hash bhi stable ho sakta hai. Fact-check alag chahiye. 20 curated queries mein Recall@4 = 20/20 versus 14/20 for keywords. Known aliases included hain. Unseen classroom accuracy abhi unknown hai.
+
+### Jab browser tab band ho jaaye
+
+Pehle learner Cancel dabata tha toh browser par reply gayab hota tha, par local backend ka single inference slot busy reh sakta tha. Ab request body poori padhne ke baad server client connection monitor karta hai. Connection close hone par model socket ko shutdown karta hai. Slot finally block mein release hota hai. Formula problems alag route par solve hoti hain, isliye wait nahi karna padta.
+
+**Test** — Ek local test server ne response rok liya. Second model request ko 429 mila, lekin 4² ka answer 16 mila. Browser connection band kiya. Model connection close hua aur next question 5² ka answer 25 aaya. Actual model kitni jaldi computation rokta hai, is test se pata nahi chalta.
+
+### Build machine aur learner machine
+
+Voice test mein recorded WAV decode ho gayi, par microphone adapter load nahi hua. Linux bundle mein libportaudio.so.2 tha. Library lookup ko libportaudio.so naam bhi chahiye tha. Dono ko same library se link kiya. Phir clean directory mein bina development path ke binary chalayi.
+
+**Interview** — Voice recognition, audio adapter import aur real recording teen alag checks kyun? File test mein input pehle se ready hota hai. Adapter import se dependency milne ka proof hai. Actual recording ke liye hardware, OS permission aur compatible sample rate chahiye. Chhe generated examples real-world accuracy nahi batate.

@@ -42,7 +42,7 @@ def check(root):
     )
 
 
-if __name__ == "__main__":
+def run():
     root = tk.Tk()
     try:
         with (
@@ -53,3 +53,7 @@ if __name__ == "__main__":
             main()
     finally:
         root.destroy()
+
+
+if __name__ == "__main__":
+    run()

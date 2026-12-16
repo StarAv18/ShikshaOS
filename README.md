@@ -62,3 +62,7 @@ The optional Tk tutor can turn six English voice commands into editable practice
 ### Verify lesson sources
 
 Search for “turning point” and expand Check the source for the card, edition and language. The source excerpt comes directly from the matching lesson. The prerequisite section links to both Squares and Substitution. Try “७ का वर्ग क्या है?” or “त्वरण १४ m/s से २ m/s ३ s में” for local calculations. Run `node tests/evidence.cjs` to check the graph and all 30 SHA-256 fingerprints. After intentionally reviewing changed original material, regenerate the manifest with `node tests/evidence.cjs --write` and review its diff.
+
+### Desktop build and verification
+
+See [portable Tk instructions](companion/README.md) for a basic arithmetic tutor or a version with optional local voice support. Build on the target OS. Windows users with Python 3.12 and Git can run `companion\windows-build.cmd` from a checkout. The portable builds exclude personal cloud access. The existing hosted app is independent of these local tools.

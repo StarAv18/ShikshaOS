@@ -12,3 +12,5 @@ Revision release rollback target is private site version 3, source 95bff27d9a677
 Private version 4 deployed from site source 2cfaa85dc4a5fde5b0afe63b8a2de7a95b81116a. All 19 web files matched GitHub revision e045c4fbf3bec8000648219e5d00b52b70c4b999 before publishing. Owner-only audience verified. Later native voice changes do not affect the hosted assets. Revert the native changes separately for a desktop regression.
 
 Source evidence release rollback target is owner-only version 4, site source 2cfaa85dc4a5fde5b0afe63b8a2de7a95b81116a. Revert the entire retrieval change if a source check fails. Preserve local attempt history. Cache generation v6 contains the same asset paths.
+
+Desktop follow-up leaves version 5 unchanged. GitHub main after PR 5 is 29fc1f0d66fc6440fb619da2c4633dbf1671223d. To roll back, stop the local process and run the previous verified studio folder or previous source using the same port. Preserve local browser history. Do not mix internal files across builds. No unsigned installers or model weights are published.
