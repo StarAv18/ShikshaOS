@@ -91,3 +91,13 @@ Learner ne “speed” bola. Microphone se chaar seconds tak mono audio aata hai
 **Real bug** — Pehle audio check sahi words count karta tha lekin galat result par bhi successful exit de sakta tha. Ab ek bhi wrong word ya unsolvable example check fail karta hai. Silent clip decoder tak nahi jaati.
 
 **Interview** — Kya 6/6 ka matlab 100% speech accuracy hai? Nahi. Ye generated clips ka regression test hai. Accent, background noise aur unknown words ke liye alag evaluation chahiye. Isi liye transcript review zaroori hai.
+
+### Search ranking aur source verification
+
+“Turning point” aur “परवलय का शीर्ष” same concept ke do queries hain. Keyword list mein aliases use hote hain. Doosri list TF-IDF word vectors ka cosine use karti hai. Raw scores ke scales alag hain. Isliye reciprocal rank fusion use kiya. Har list mein rank r ka contribution 1/(60+r) hai. Rank 1 aur 2 wala result 1/61 + 1/62 ≈ 0.0325 paata hai. Sirf ek list mein first aane waale ko ≈ 0.0164 milta hai.
+
+Top result ke direct prerequisites ko ek baar add karke maximum four cards rakhte hain. Vertex ke liye Squares aur Substitution dono zaroori hain. Cycle check ke liye DFS mein active nodes ka set rakha. Active node dobara mila toh graph reject hota hai.
+
+**Bug** — “speed of light” ko speed lesson mil raha tha jabki usme light ki speed nahi di gayi. Ab is query par app coverage ki kami batata hai. Aise explicit exclusions har unsupported question ko catch nahi kar sakte. Isi liye retrieved text ko closest lesson bolte hain.
+
+**Interview** — Hash kya prove karta hai? SHA-256 badla toh stored passage ya metadata badla. Galat fact ka hash bhi stable ho sakta hai. Fact-check alag chahiye. 20 curated queries mein Recall@4 = 20/20 versus 14/20 for keywords. Known aliases included hain. Unseen classroom accuracy abhi unknown hai.

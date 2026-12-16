@@ -10,3 +10,5 @@
 | Synthetic speech | 6/6 English commands recognised, Hindi and English speech rendered | Restricted grammar, generated input |
 
 Run npm test, Python unittest discovery under companion and the optional scripts documented in companion/README.md. The synthetic ML benchmark is frozen in dist/benchmark.js. No accelerator, paid API or performance claims on real classrooms.
+
+The additional bilingual and Hinglish regression set in tests/evidence.cjs has one target per query. Keyword top-1 was 13/20 and Recall@4 was 14/20. Reciprocal rank fusion plus prerequisite expansion achieved 20/20 for both. These are curated examples with alias overlap. Expansion can include a correct prerequisite even when the first result is wrong. This comparison does not isolate individual feature effects.

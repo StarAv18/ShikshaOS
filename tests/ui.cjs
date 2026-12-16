@@ -183,3 +183,25 @@ recovery().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+
+{
+  const w = mount("index.html"),
+    d = w.document;
+  const ask = (q) => {
+    d.getElementById("query").value = q;
+    d.getElementById("ask").requestSubmit();
+    return d.getElementById("results");
+  };
+  const found = ask("turning point");
+  assert.match(found.textContent, /Edition 1 · Card 04/);
+  assert.deepEqual(
+    [...found.querySelectorAll("a")].map((a) => a.hash),
+    ["#lesson/3", "#lesson/2", "#lesson/1"],
+  );
+  d.getElementById("language").selectedIndex = 2;
+  d.getElementById("language").onchange();
+  assert.match(d.getElementById("results").textContent, /शीर्ष/);
+  assert.match(ask("७ का वर्ग क्या है?").textContent, /49/);
+  assert.match(ask("speed of light").textContent, /do not cover/);
+  w.close();
+}

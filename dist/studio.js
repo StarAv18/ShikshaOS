@@ -142,20 +142,41 @@ function learn() {
     }
     const matches = search(lastQuery),
       i = matches[0];
-    el("results").innerHTML = matches.length
-      ? '<div class="example">' +
-        lessons[i][2 + lang.selectedIndex] +
-        "<br><b>" +
-        lessons[i][5] +
-        "</b></div><small>Source · Original field note</small>" +
-        lessonLink(i) +
-        (lessons[i][6] >= 0
-          ? "<details><summary>Review the prerequisite</summary>" +
-            lessonLink(lessons[i][6]) +
-            "</details>"
-          : "") +
-        matches.slice(1, 3).map(lessonLink).join("")
-      : "<p>These notes do not cover that question. Choose a lesson or try another topic.</p>";
+    if (!matches.length) {
+      el("results").textContent =
+        "These notes do not cover that question. Choose a lesson or try another topic.";
+      return;
+    }
+    const source = passage(i, lang.selectedIndex);
+    const other = matches.slice(1).filter((j) => !prerequisites[i].includes(j));
+    el("results").innerHTML =
+      '<div class="example"><small>Closest lesson · ' +
+      source.language +
+      "</small><p>" +
+      source.idea +
+      "</p><b>" +
+      source.example +
+      "</b></div><small>Source · Original field note</small>" +
+      lessonLink(i) +
+      "<details><summary>Check the source</summary><p>" +
+      source.document +
+      " · Edition " +
+      source.edition +
+      " · Card " +
+      num(i) +
+      " · " +
+      source.language +
+      "</p><p>Exact excerpts from Key idea and its worked example. " +
+      source.rights +
+      ".</p></details>" +
+      (prerequisites[i].length
+        ? "<details><summary>Review the prerequisite</summary>" +
+          prerequisites[i].map(lessonLink).join("") +
+          "</details>"
+        : "") +
+      (other.length
+        ? "<small>Other matches</small>" + other.map(lessonLink).join("")
+        : "");
   };
   if (lastQuery) el("ask").requestSubmit();
 }
@@ -177,7 +198,7 @@ function lesson(i) {
     button("#practice/" + i, "Try a question") +
     (lab ? button(lab, "Open lab") : "") +
     "</div></article></div><article><small>Learning path · study in order</small>" +
-    path(i).map(lessonLink).join("") +
+    studyPath(i).map(lessonLink).join("") +
     '<p class="muted">' +
     (pre < 0
       ? "This is a foundation lesson."
@@ -188,9 +209,6 @@ function lesson(i) {
     voice.stop();
     el("notice").textContent = "Stopped.";
   };
-}
-function path(i) {
-  return i < 0 ? [] : [...path(lessons[i][6]), i];
 }
 function practice(i, retrySeed) {
   const s = db.summary(i),
@@ -419,7 +437,9 @@ function progress() {
         '<a class="tile" href="#lesson/' +
         i +
         '">' +
-        (l[6] < 0 ? "Start" : lessons[l[6]][0]) +
+        (prerequisites[i].length
+          ? prerequisites[i].map((j) => lessons[j][0]).join(" + ")
+          : "Start") +
         " → " +
         l[0] +
         "</a>",

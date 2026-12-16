@@ -13,3 +13,5 @@ The personal budget is unset. Tests use invented integer micro-USD rates per tok
 Retry, backup validation and restore run in the browser. No cloud database, inference call, account creation or storage subscription is involved.
 
 Optional topic recognition runs locally with PocketSphinx. Synthetic verification uses local eSpeak. No hosted speech billing or cloud fallback is configured.
+
+Both retrieval lists, graph checks and formula evaluation are local. SHA-256 checks use Node built-ins during testing. No online embedding service, paid model or external vector database is required.

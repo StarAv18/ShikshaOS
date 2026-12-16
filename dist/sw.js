@@ -1,4 +1,4 @@
-const name = "shiksha-pack-v5";
+const name = "shiksha-pack-v6";
 const paths = [
   "./",
   "index.html",

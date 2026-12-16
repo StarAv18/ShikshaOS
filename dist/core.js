@@ -97,9 +97,9 @@ const aliases = [
   "power of two|khud se",
   "turning point|u shaped|h badhao|h ko|highest point",
   "split the middle|sum and product",
-  "how fast|kitni tez",
+  "how fast|kitni tez|औसत गति",
   "change in velocity|braking",
-  "dropped from rest|girne",
+  "dropped from rest|girne|मुक्त पतन",
   "longest throw|ball in air|45 degrees",
   "jhula|time for one swing",
 ];
@@ -121,42 +121,114 @@ function vector(tokens) {
   return new Map([...counts].map(([w, n]) => [w, n / length]));
 }
 const vectors = docs.map(vector);
+function graphFor(cards) {
+  const graph = cards.map((l, i) => {
+    const prior = l[6];
+    if (!Number.isInteger(prior) || prior < -1 || prior >= cards.length)
+      throw RangeError("Missing prerequisite");
+    const edges = prior === -1 ? [] : [prior];
+    // To evaluate a vertex, students also need to substitute x = h.
+    if (i === 3 && !edges.includes(1)) edges.push(1);
+    return edges;
+  });
+  const seen = new Set(),
+    visiting = new Set();
+  function visit(i) {
+    if (visiting.has(i)) throw RangeError("Cyclic prerequisite");
+    if (seen.has(i)) return;
+    visiting.add(i);
+    graph[i].forEach(visit);
+    visiting.delete(i);
+    seen.add(i);
+  }
+  graph.forEach((_, i) => visit(i));
+  return graph;
+}
+const prerequisites = graphFor(lessons);
+function studyPath(i) {
+  const result = new Set();
+  function add(k) {
+    if (result.has(k)) return;
+    prerequisites[k].forEach(add);
+    result.add(k);
+  }
+  add(i);
+  return [...result];
+}
+function fuse(lists) {
+  const scores = new Map();
+  for (const list of lists) {
+    [...new Set(list)].forEach((id, j) =>
+      scores.set(id, (scores.get(id) || 0) + 1 / (61 + j)),
+    );
+  }
+  return [...scores.keys()].sort((a, b) => scores.get(b) - scores.get(a));
+}
 function search(q, hybrid = true) {
-  const words = new Set(tokens(q)),
-    normalized = tokens(q).join(" ");
+  const parts = tokens(q),
+    words = new Set(parts),
+    normalized = parts.join(" ");
   if (
-    /\b(recipe|cricket score|weather|movie|stock price|capital of|who invented|history of)\b/.test(
+    /\b(recipe|cricket score|weather|movie|stock price|capital of|who invented|history of|speed of light|speed of sound)\b/.test(
       normalized,
     )
   )
     return [];
-  const query = vector(tokens(q));
-  return lessons
-    .map((l, i) => {
-      const literal = tokens(l[1]).filter(
-        (w) => words.has(w) && w.length > 1,
-      ).length;
-      const phrase =
-        hybrid &&
-        aliases[i]
-          .split("|")
-          .some((p) => (" " + normalized + " ").includes(" " + p + " "));
-      const cosine = [...query].reduce(
-        (total, [word, w]) => total + w * (vectors[i].get(word) || 0),
-        0,
-      );
-      const relevant =
-        literal || phrase || (hybrid && cosine > 0.25 && query.size >= 2);
-      return {
-        i,
-        score: relevant
-          ? literal + (phrase ? 3 : 0) + (hybrid ? cosine : 0)
-          : 0,
-      };
-    })
-    .filter((x) => x.score)
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.i);
+  const query = vector(parts);
+  const rows = lessons.map((l, i) => {
+    const literal = tokens(l[1]).filter(
+      (w) => words.has(w) && w.length > 1,
+    ).length;
+    const phrase =
+      hybrid &&
+      aliases[i]
+        .split("|")
+        .some((p) => (" " + normalized + " ").includes(" " + p + " "));
+    const cosine = [...query].reduce(
+      (total, [word, w]) => total + w * (vectors[i].get(word) || 0),
+      0,
+    );
+    return {
+      i,
+      keyword: literal + (phrase ? 3 : 0),
+      sparse:
+        literal || phrase || (query.size >= 2 && cosine > 0.25) ? cosine : 0,
+    };
+  });
+  const rank = (key) =>
+    rows
+      .filter((r) => r[key] > 0)
+      .sort((a, b) => b[key] - a[key])
+      .map((r) => r.i);
+  if (!hybrid) return rank("keyword").slice(0, 4);
+  const direct = fuse([rank("keyword"), rank("sparse")]);
+  if (!direct.length) return [];
+  return [
+    ...new Set([direct[0], ...prerequisites[direct[0]], ...direct.slice(1)]),
+  ].slice(0, 4);
+}
+function passage(i, language) {
+  if (
+    !Number.isInteger(i) ||
+    i < 0 ||
+    i >= lessons.length ||
+    ![0, 1, 2].includes(language)
+  )
+    throw RangeError();
+  const l = lessons[i],
+    lang = ["English", "Hinglish", "Hindi"][language];
+  const idea = l[2 + language],
+    example = l[5];
+  return {
+    document: "ShikshaOS field notes",
+    edition: 1,
+    card: i + 1,
+    topic: l[0],
+    language: lang,
+    rights: "Original project material",
+    idea,
+    example,
+  };
 }
 function quiz(i, n) {
   const a = 2 + (n % 8),
@@ -212,5 +284,14 @@ function quiz(i, n) {
     ],
   ][i];
 }
-const api = { lessons, search, quiz };
+const api = {
+  lessons,
+  search,
+  quiz,
+  graphFor,
+  studyPath,
+  fuse,
+  prerequisites,
+  passage,
+};
 if (typeof module !== "undefined") module.exports = api;

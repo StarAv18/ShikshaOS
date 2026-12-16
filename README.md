@@ -58,3 +58,7 @@ Use Python 3.12 and run `python companion/local_studio.py`. Pick one of ten exam
 Open Progress after a miss. Review the linked prerequisite or retry the same question. Correct retries close the item and preserve both attempts. Learn resumes the last practised topic. Settings → Export JSON saves a local practice backup. On another device open Settings → Restore a lesson backup. Confirm the replacement only after exporting any history you want to keep. Lab scores and notes stay separate.
 
 The optional Tk tutor can turn six English voice commands into editable practice examples. See [voice setup and checks](companion/README.md). It never automatically submits a recording or generated question.
+
+### Verify lesson sources
+
+Search for “turning point” and expand Check the source for the card, edition and language. The source excerpt comes directly from the matching lesson. The prerequisite section links to both Squares and Substitution. Try “७ का वर्ग क्या है?” or “त्वरण १४ m/s से २ m/s ३ s में” for local calculations. Run `node tests/evidence.cjs` to check the graph and all 30 SHA-256 fingerprints. After intentionally reviewing changed original material, regenerate the manifest with `node tests/evidence.cjs --write` and review its diff.
