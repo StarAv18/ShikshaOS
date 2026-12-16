@@ -113,3 +113,13 @@ Pehle learner Cancel dabata tha toh browser par reply gayab hota tha, par local 
 Voice test mein recorded WAV decode ho gayi, par microphone adapter load nahi hua. Linux bundle mein libportaudio.so.2 tha. Library lookup ko libportaudio.so naam bhi chahiye tha. Dono ko same library se link kiya. Phir clean directory mein bina development path ke binary chalayi.
 
 **Interview** — Voice recognition, audio adapter import aur real recording teen alag checks kyun? File test mein input pehle se ready hota hai. Adapter import se dependency milne ka proof hai. Actual recording ke liye hardware, OS permission aur compatible sample rate chahiye. Chhe generated examples real-world accuracy nahi batate.
+
+### HTTPS test aur key privacy
+
+Interview mein bol sakte hain ki asli key ke bina boundary test ki. Random dummy value banayi aur temporary local HTTPS server chalaya. Server ne check kiya ki value Authorization header mein thi aur JSON question mein nahi. Untrusted certificate wale test mein HTTP handler tak koi request nahi aayi. Redirect follow nahi hua. Ye provider ke saath live integration ka proof nahi hai.
+
+**Debugging** — Pehle Python ke shared HTTPSConnection class ko replace kiya. Real constructor ke super() ko class ki jagah mock mila aur TLS handshake se pehle test fail hua. Ab sirf provider module ki imported reference replace ki. Isse actual TLS socket aur certificate verification test ho sake.
+
+**Budget aur privacy** — Quote stale ho toh vault padhne se pehle request rok dete hain. Charge reserve karte waqt lock ke andar dobara check karte hain. Receipt mein valid input aur output token counts hi jaate hain. Agar provider usage nahi batata toh UI blank rehti hai. Missing usage ko zero maan lena galat hoga.
+
+**Storage failure** — Kabhi adapter likhne ke baad error de sakta hai. Read-back se saved value verify karte hain. Failure par cleanup try hota hai. Agar deletion verify na ho toh us vault se next read block hoti hai. Provider par revoke karna alag step hai.

@@ -17,3 +17,5 @@ Optional topic recognition runs locally with PocketSphinx. Synthetic verificatio
 Both retrieval lists, graph checks and formula evaluation are local. SHA-256 checks use Node built-ins during testing. No online embedding service, paid model or external vector database is required.
 
 The portable tutor builds use a local Python environment, no hosted inference and no credential store. The Windows build downloads Python packaging tools only. No binary upload, paid signing, paid CI or remote GPU is configured. Windows checks stay on the public-only standard runner with the existing timeout.
+
+The TLS privacy fixture runs only on loopback with synthetic data and test-only rates. No live service, platform key, external certificate authority or billable request is involved. Token counts are informational. They do not enable spending.

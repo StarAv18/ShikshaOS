@@ -14,3 +14,5 @@ Private version 4 deployed from site source 2cfaa85dc4a5fde5b0afe63b8a2de7a95b81
 Source evidence release rollback target is owner-only version 4, site source 2cfaa85dc4a5fde5b0afe63b8a2de7a95b81116a. Revert the entire retrieval change if a source check fails. Preserve local attempt history. Cache generation v6 contains the same asset paths.
 
 Desktop follow-up leaves version 5 unchanged. GitHub main after PR 5 is 29fc1f0d66fc6440fb619da2c4633dbf1671223d. To roll back, stop the local process and run the previous verified studio folder or previous source using the same port. Preserve local browser history. Do not mix internal files across builds. No unsigned installers or model weights are published.
+
+Native privacy changes leave all version 5 web assets unchanged. Roll back the local companion to main at 0a3465d3119c524687d316eda18aa647a4bebca5 if needed. Keep the cloud gate disabled. Do not persist or redistribute temporary TLS test material.

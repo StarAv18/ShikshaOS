@@ -2,9 +2,11 @@
 
 import http.client
 import json
+import re
 import socket
 import sys
 from decimal import Decimal
+from http.client import HTTPSConnection
 from threading import Lock
 
 # Release gate. No live BYOK until Windows integration and provider eligibility pass.
@@ -118,6 +120,14 @@ class Budget:
 PERSONAL_BUDGET = None
 
 
+def valid_key(value):
+    return (
+        isinstance(value, str)
+        and 0 < len(value) <= 512
+        and all(33 <= ord(c) <= 126 for c in value)
+    )
+
+
 class Vault:
     """Prefer Windows Credential Manager. Else retain only a session reference."""
 
@@ -125,46 +135,102 @@ class Vault:
 
     def __init__(self):
         self.memory = None
+        self.blocked = False
         self.backend = None
+        self.storage_errors = (
+            ImportError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+            AttributeError,
+        )
         if sys.platform == "win32":
             try:
-                from keyring.backends.Windows import WinVaultKeyring
+                from keyring.backends.Windows import WinVaultKeyring, pywintypes
+                from keyring.errors import KeyringError
+
+                self.storage_errors += (KeyringError, pywintypes.error)
 
                 self.backend = WinVaultKeyring()
-            except (ImportError, OSError, RuntimeError):
+            except self.storage_errors:
                 self.backend = None
 
     def get(self):
-        return self.memory or (
-            self.backend and self.backend.get_password(*self.account)
-        )
+        if self.blocked:
+            raise Unavailable()
+        if self.memory is not None or self.backend is None:
+            return self.memory
+        try:
+            return self.backend.get_password(*self.account)
+        except self.storage_errors:
+            self.blocked = True
+        raise Unavailable("Credential read failed.")
 
     def set(self, secret, persist):
         if (
-            not secret
-            or not secret.isascii()
-            or any(not 33 <= ord(c) <= 126 for c in secret)
+            not valid_key(secret)
+            or type(persist) is not bool
+            or (persist and self.backend is None)
         ):
             raise Unavailable()
-        if persist and self.backend is None:
-            raise Unavailable()
         self.clear()
-        if persist:
-            self.backend.set_password(*self.account, secret)
-        else:
+        if not persist:
             self.memory = secret
+            return
+        try:
+            self.backend.set_password(*self.account, secret)
+            if self.backend.get_password(*self.account) == secret:
+                return
+        except self.storage_errors:
+            self.blocked = True
+        # A storage adapter may fail after writing. Remove just this app entry.
+        self.clear()
+        raise Unavailable("Credential storage failed.")
 
     def clear(self):
         self.memory = None
-        if self.backend and self.backend.get_password(*self.account):
-            self.backend.delete_password(*self.account)
-            if self.backend.get_password(*self.account):
-                raise Unavailable()
+        self.blocked = True
+        try:
+            if (
+                self.backend is not None
+                and self.backend.get_password(*self.account) is not None
+            ):
+                self.backend.delete_password(*self.account)
+                if self.backend.get_password(*self.account) is not None:
+                    raise Unavailable()
+            self.blocked = False
+            return
+        except self.storage_errors:
+            self.blocked = True
+        raise Unavailable("Credential removal could not be verified.")
 
 
 def exchange(cloud, body, headers, cancel=None):
+    if type(cloud) is not bool or headers.get("Content-Type") != "application/json":
+        raise Unavailable()
+    if cloud:
+        auth = headers.get("Authorization", "")
+        if (
+            not CLOUD_VERIFIED
+            or PERSONAL_BUDGET is None
+            or set(headers) != {"Content-Type", "Authorization"}
+            or not isinstance(auth, str)
+            or not auth.startswith("Bearer ")
+            or not valid_key(auth[7:])
+            or set(body) != {"model", "input", "store", "max_output_tokens"}
+            or body["model"] != CLOUD_MODEL
+            or body["store"] is not False
+            or body["max_output_tokens"] != 320
+            or not isinstance(body["input"], str)
+            or not 1 <= len(body["input"]) <= 1800
+            or auth[7:] in body["input"]
+        ):
+            raise Unavailable()
+    elif set(headers) != {"Content-Type"} or body.get("model") != LOCAL_MODEL:
+        raise Unavailable()
     conn = (
-        http.client.HTTPSConnection("api.openai.com", timeout=30)
+        HTTPSConnection("api.openai.com", timeout=30)
         if cloud
         else http.client.HTTPConnection("127.0.0.1", 11434, timeout=45)
     )
@@ -194,8 +260,13 @@ def exchange(cloud, body, headers, cancel=None):
         conn.close()
 
 
-def ask(prompt, mode, vault, *, approved=False, cancel=None, quote=None):
-    if mode not in ("local", "personal") or not prompt.strip() or len(prompt) > 1500:
+def ask(prompt, mode, vault, *, approved=False, cancel=None, quote=None, receipt=None):
+    if (
+        mode not in ("local", "personal")
+        or not isinstance(prompt, str)
+        or not prompt.strip()
+        or len(prompt) > 1500
+    ):
         raise Unavailable()
     headers = {"Content-Type": "application/json"}
     try:
@@ -222,15 +293,14 @@ def ask(prompt, mode, vault, *, approved=False, cancel=None, quote=None):
             if data.get("done_reason") == "length":
                 raise Unavailable()
             result = data["response"]
+            counts = (data.get("prompt_eval_count"), data.get("eval_count"))
         else:
             if not CLOUD_VERIFIED or approved is not True or PERSONAL_BUDGET is None:
                 raise Unavailable()
+            if quote != PERSONAL_BUDGET.preview():
+                raise Unavailable()
             secret = vault.get()
-            if (
-                not secret
-                or not secret.isascii()
-                or any(not 33 <= ord(c) <= 126 for c in secret)
-            ):
+            if not valid_key(secret) or secret in prompt:
                 raise Unavailable()
             headers["Authorization"] = "Bearer " + secret
             budget = PERSONAL_BUDGET
@@ -251,6 +321,7 @@ def ask(prompt, mode, vault, *, approved=False, cancel=None, quote=None):
                 usage = data.get("usage")
             finally:
                 budget.settle(reserved, usage)
+            counts = (usage["input_tokens"], usage["output_tokens"])
             if data.get("status") != "completed":
                 raise Unavailable()
             result = "\n".join(
@@ -260,10 +331,20 @@ def ask(prompt, mode, vault, *, approved=False, cancel=None, quote=None):
                 for c in o["content"]
                 if c.get("type") == "output_text"
             )
-            if secret in result:
+            if (
+                secret in result
+                or secret in "".join(result.split())
+                or re.search(r"(?i)\b(?:authorization\s*:|bearer\s+)", result)
+            ):
                 raise Unavailable()
         if not isinstance(result, str) or not result.strip():
             raise Unavailable()
+        if cancel:
+            cancel.check()
+        if receipt is not None and all(
+            type(count) is int and 0 <= count <= 10000000 for count in counts
+        ):
+            receipt.update(input_tokens=counts[0], output_tokens=counts[1])
         return result
     except (
         RuntimeError,
@@ -275,6 +356,8 @@ def ask(prompt, mode, vault, *, approved=False, cancel=None, quote=None):
         TypeError,
         http.client.HTTPException,
     ):
-        raise Unavailable("Provider unavailable. No fallback was attempted.") from None
+        pass
     finally:
         headers.clear()
+    # Raise outside the handler to avoid retaining the provider exception chain.
+    raise Unavailable("Provider unavailable. No fallback was attempted.")
