@@ -13,3 +13,5 @@ Storage block ho toh quiz band nahi hona chahiye. Score RAM mein rakho, persiste
 Stop dabate hi turn number badhta hai. Purana callback late aaye toh ignore karo. Speech support missing ho toh typed input safe hai. Audio ko silently cloud pe nahi bhejte.
 ## 4 • Physics
 Flight ka vertical displacement y = gt(T−t)/2 hai. t = T/2 par peak gT²/8 milta hai. Pendulum mein length four times se period double hota hai. Small angle assumption ke liye 12 degrees limit rakhi hai.
+## 5 • Practice and teacher demo
+Accuracy = correct / attempts. Bayesian tracker ka prior 0.5 hai. Slip 0.1, guess 0.2 aur learning 0.1 illustrative hain. Pehla correct answer posterior ko 0.818 aur next estimate ko 0.836 karta hai. Teacher demo sirf generated records se banta hai. Class switch authentication nahi hai.

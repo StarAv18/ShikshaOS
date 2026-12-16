@@ -14,3 +14,4 @@ Keyword 6 /10
 Hybrid 10 /10
 Voice — simulated denial, silence, transcript, cancellation and fallback passed. Physical device pending.
 Physics — no-drag range, peak, pendulum length ratio and invalid inputs checked.
+Learning — passed local mastery, storage and synthetic class checks. No real roster or account integration.
