@@ -17,3 +17,5 @@ Record the implementation, trade-offs and measured results for each milestone in
 Implemented and checked locally through all seven prototype milestones, with these exceptions. The private host still needs an authenticated browser walkthrough. The optional local model was tested on Linux CPU. Real device speech, Windows credential persistence, packaged native distribution, user-funded cloud BYOK and external learner validation remain gated. Do not enable a paid route to complete a demonstration.
 
 Device follow-up — portable Linux studio and offline lesson templates implemented. Windows packaging and real credential persistence still require Windows evidence. The portable studio does not enable personal cloud access.
+
+Revision and recovery now include exact-item retries, prerequisite links, last-topic resume and local history restoration. The optional Tk tutor supports English topic suggestions from local audio. Physical recordings, Windows checks, authenticated production interaction and live user-owned provider validation still need independent evidence.

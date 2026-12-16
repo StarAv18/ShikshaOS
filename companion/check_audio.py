@@ -1,41 +1,23 @@
-"""Reproducible offline exercise using synthetic input, never a real student's audio."""
+"""Exercise the same local WAV path as the desktop app with synthetic clips."""
 
-import audioop
 import tempfile
-import wave
 from pathlib import Path
 
 from audio import render
-from pocketsphinx import Decoder
+from tutor import solve
+from voice_input import TOPICS, recognize, wav_pcm
 
-words = ["gravity", "speed", "square", "motion", "pendulum", "velocity"]
 with tempfile.TemporaryDirectory() as temp:
-    path = Path(temp)
-    grammar = path / "topic.gram"
-    grammar.write_text(
-        "#JSGF V1.0;\ngrammar topic;\npublic <topic> = " + " | ".join(words) + ";"
-    )
-    model = Decoder(jsgf=str(grammar), samprate=16000, loglevel="ERROR")
-    hits = 0
-    for i, text in enumerate(words + ["गुरुत्वाकर्षण के कारण वस्तु नीचे गिरती है।"]):
-        wav = path / "example.wav"
-        render(text, "hi" if i == len(words) else "en-us", wav)
-        with wave.open(str(wav), "rb") as src:
-            pcm = audioop.ratecv(
-                src.readframes(src.getnframes()), 2, 1, src.getframerate(), 16000, None
-            )[0]
-            assert audioop.rms(pcm, 2) > 50
-        if i < len(words):
-            model.start_utt()
-            model.process_raw(bytes(6400) + pcm + bytes(6400), False, True)
-            model.end_utt()
-            answer = model.hyp().hypstr if model.hyp() else ""
-            print(text, "=>", answer)
-            hits += int(text == answer)
-    print(
-        "Synthetic English commands",
-        hits,
-        "/",
-        len(words),
-        "and Hindi synthesis passed",
-    )
+    wav = Path(temp) / "example.wav"
+    for word in TOPICS:
+        render(word, "en-us", wav)
+        guessed, question = recognize(wav_pcm(wav))
+        print(word, "=>", guessed)
+        if guessed != word or solve(question) is None:
+            raise RuntimeError("Topic did not lead to the expected worked example")
+    render("गुरुत्वाकर्षण के कारण वस्तु नीचे गिरती है।", "hi", wav)
+    import audioop
+
+    if audioop.rms(wav_pcm(wav), 2) <= 50:
+        raise RuntimeError("Hindi synthesis failed")
+    print("Synthetic English commands 6 / 6 and Hindi synthesis passed")

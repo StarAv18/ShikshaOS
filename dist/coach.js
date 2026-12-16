@@ -2,6 +2,11 @@
 function calculate(raw) {
   const text = raw
     .toLowerCase()
+    .replace(/[०-९]/g, (n) => String(n.charCodeAt(0) - 2406))
+    .replaceAll("मीटर", "m")
+    .replaceAll("सेकंड", "s")
+    .replaceAll("सेकण्ड", "s")
+    .replace(/।$/, "")
     .replace(/[−–]/g, "-")
     .replace(/²/g, "^2")
     .replace(/\s+/g, " ")
@@ -16,12 +21,13 @@ function calculate(raw) {
   };
   const round = (n) => Number(n.toFixed(5));
   let pair = read(
-    "(?:speed )?" +
+    "(?:(?:speed|चाल|chaal) )?" +
       numeric +
       " ?(?:m|metres|meters) (?:in|/) ?" +
       numeric +
       " ?(?:s|sec|seconds)",
   );
+  pair ??= read("(?:(?:चाल|chaal) )?" + numeric + " ?m " + numeric + " ?s में");
   if (pair) {
     const [d, t] = pair;
     return t
@@ -47,8 +53,48 @@ function calculate(raw) {
         }
       : { i: 9, steps: ["T > 0, L > 0"] };
   }
+  pair = read(
+    "(?:acceleration|त्वरण) " +
+      signed +
+      " m/s (?:to|से) " +
+      signed +
+      " m/s (?:in )?" +
+      numeric +
+      " s(?: में)?",
+  );
+  if (pair) {
+    const [u, v, t] = pair;
+    return {
+      i: 6,
+      steps: t
+        ? [
+            "a = (v − u) / t",
+            "(" + v + " − (" + u + ")) ÷ " + t,
+            round((v - u) / t) + " m/s²",
+          ]
+        : ["t > 0"],
+    };
+  }
+  pair = read(
+    "(?:free fall|मुक्त पतन) " + numeric + " s g ?= ?" + numeric + " m/s\\^2",
+  );
+  if (pair) {
+    const [t, g] = pair;
+    return {
+      i: 7,
+      steps: g
+        ? [
+            "From rest, constant gravity, no drag",
+            "d = gt² / 2",
+            g + " × " + t + "² ÷ 2",
+            round((g * t * t) / 2) + " m",
+          ]
+        : ["g > 0"],
+    };
+  }
   pair =
-    read("(?:square of )" + signed) ||
+    read("square of " + signed) ||
+    read(signed + " (?:का वर्ग(?: क्या है)?|ka square)") ||
     read(signed + " squared") ||
     read("\\(" + signed + "\\)\\^2") ||
     read(numeric + "\\^2");
@@ -59,6 +105,7 @@ function calculate(raw) {
       steps: ["x² = x × x", "(" + x + ") × (" + x + ")", String(round(x * x))],
     };
   }
+  if (/\d \d/.test(text)) return null;
   const poly = /^x\^2([+-]\d{1,3})x([+-]\d{1,3})(?:=0)?$/.exec(
     text.replaceAll(" ", ""),
   );
@@ -236,7 +283,12 @@ function assessment() {
       const entered = el("test-value").valueAsNumber,
         ok = entered === y;
       if (!Number.isFinite(entered)) return;
-      db.record(i, ok);
+      if (!e.currentTarget.isConnected) return;
+      if (!db.record(i, ok, n)) {
+        el("test-entry").textContent =
+          "History full. Export it in Settings before clearing.";
+        return;
+      }
       results.push({ i, n, q, y, ok, entered });
       present();
     };

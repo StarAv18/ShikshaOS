@@ -138,3 +138,70 @@ console.log("DOM integration passed with storage enabled and denied");
   assert.equal(w.document.querySelector("#follow"), null);
   w.close();
 }
+
+async function recovery() {
+  const w = mount("index.html"),
+    d = w.document,
+    get = (id) => d.getElementById(id);
+  const go = (path) => {
+    w.location.hash = path;
+    w.onhashchange();
+  };
+  go("practice/3");
+  const question = get("question").textContent;
+  get("answer").value = 999;
+  get("solve").requestSubmit();
+  go("learn");
+  assert.match(get("revisit").textContent, /Squares/);
+  go("retry");
+  assert.equal(get("question").textContent, question);
+  get("answer").value = 1;
+  get("solve").requestSubmit();
+  go("progress");
+  assert(!get("revisit"));
+  assert.match(d.body.textContent, /1 correct in 2/);
+  go("settings");
+  w.confirm = () => true;
+  const input = get("restore");
+  let body = "[[5,false,1]]";
+  Object.defineProperty(input, "files", {
+    value: [{ size: 32, text: async () => body }],
+  });
+  await input.onchange();
+  assert.match(get("notice").textContent, /restored/);
+  body = '[[5,"<img>",1]]';
+  await input.onchange();
+  assert.match(get("notice").textContent, /kept/);
+  go("progress");
+  assert.match(get("revisit").textContent, /Average speed/);
+  go("class");
+  assert(!get("revisit"));
+  w.close();
+  console.log("Retry, restore and rejected import passed");
+}
+recovery().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
+
+{
+  const w = mount("index.html"),
+    d = w.document;
+  const ask = (q) => {
+    d.getElementById("query").value = q;
+    d.getElementById("ask").requestSubmit();
+    return d.getElementById("results");
+  };
+  const found = ask("turning point");
+  assert.match(found.textContent, /Edition 1 · Card 04/);
+  assert.deepEqual(
+    [...found.querySelectorAll("a")].map((a) => a.hash),
+    ["#lesson/3", "#lesson/2", "#lesson/1"],
+  );
+  d.getElementById("language").selectedIndex = 2;
+  d.getElementById("language").onchange();
+  assert.match(d.getElementById("results").textContent, /शीर्ष/);
+  assert.match(ask("७ का वर्ग क्या है?").textContent, /49/);
+  assert.match(ask("speed of light").textContent, /do not cover/);
+  w.close();
+}

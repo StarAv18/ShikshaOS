@@ -9,3 +9,9 @@ Native local inference requires the user's existing Ollama process and installed
 The local solver, packaging test and disposable credential diagnostic use no paid model or real credential. Windows readiness is restricted to the public StarAv18/ShikshaOS repository on the standard windows-2022 runner, with a read-only token, eight-minute timeout and no artifact upload. Do not switch to paid runners. A missing run is unverified.
 
 The personal budget is unset. Tests use invented integer micro-USD rates per token. An in-process lock protects outstanding reservations only within one running app. Live pricing, an enforceable input bound, provider-side caps, eligibility, verified usage across restarts and devices, and Windows tests remain required before any personal route is enabled. Cancellation cannot guarantee a refund.
+
+Retry, backup validation and restore run in the browser. No cloud database, inference call, account creation or storage subscription is involved.
+
+Optional topic recognition runs locally with PocketSphinx. Synthetic verification uses local eSpeak. No hosted speech billing or cloud fallback is configured.
+
+Both retrieval lists, graph checks and formula evaluation are local. SHA-256 checks use Node built-ins during testing. No online embedding service, paid model or external vector database is required.

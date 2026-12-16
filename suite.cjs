@@ -99,3 +99,61 @@ experiments.forEach(([, , params], i) => {
     ),
   );
 });
+
+// Legacy exports, failed restores and exactly one pending entry per missed item.
+{
+  let persisted = JSON.stringify([
+    [3, false, 1],
+    [0, false, 2],
+    [3, false, 3],
+  ]);
+  const store = { load: () => persisted, save: (v) => (persisted = v) };
+  const d = tracker(store);
+  assert.deepEqual(d.missed(), [
+    { i: 0, n: 0 },
+    { i: 3, n: 0 },
+    { i: 3, n: 1 },
+  ]);
+  d.record(0, false, 0);
+  assert.equal(d.missed().length, 3);
+  d.record(0, true, 0);
+  assert.deepEqual(tracker(store).missed(), [
+    { i: 3, n: 0 },
+    { i: 3, n: 1 },
+  ]);
+  const backup = d.export();
+  assert.equal(
+    d.restore("[[1,true,1]]", () => false),
+    false,
+  );
+  for (const bad of [
+    "[]",
+    "null",
+    "[[0,0,2]]",
+    "[[0,true,1,0,2]]",
+    "[[0,true,1,1,1]]",
+    "[[0,true,2,0,1,4]]",
+    "[[10,true,0]]",
+    "[[0,false,9999999999999]]",
+    "[{}]",
+    "[" + " ".repeat(2000000) + "]",
+  ]) {
+    assert.throws(() => d.restore(bad, () => true));
+    assert.equal(persisted, backup);
+    assert.equal(d.export(), backup);
+  }
+  d.clear();
+  assert(d.restore(backup, (count, old) => count === 5 && old === 0));
+  assert.equal(d.export(), backup);
+  persisted = "[]";
+  assert.throws(() => d.restore(backup, () => true));
+  assert.equal(persisted, "[]");
+  const failed = tracker({
+    load: () => backup,
+    save() {
+      throw Error();
+    },
+  });
+  assert.throws(() => failed.restore("[[2,true,1]]", () => true));
+  assert.equal(failed.export(), backup);
+}

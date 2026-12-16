@@ -75,3 +75,29 @@ Socho limit 1000 units hai. Do requests 500 each ki hain. Agar dono pehle balanc
 Test rates par 50 input × 2 + 7 output × 3 = 121 micro-USD. Ye example rates hain. Real provider ki rates aur account usage verify nahi hui. Timeout pe zero charge assume karna galat hai. Usage unknown ho toh next request block hoti hai.
 
 **Interview** — Cancel aur refund alag kyun hain? Socket close karne se app wait karna chhodti hai. Server tak kaam pahunch gaya ho toh execution ho sakta hai. Isliye cancel ke baad bhi missing usage ko unknown rakhte hain. Process lock doosre device ya restart ko cover nahi karta.
+
+### Exact retry aur progress recovery
+
+Maan lo y = (x − 3)² + 2 hai aur x = 3. Galat answer diya toh normal next question mein numbers badal jaate hain. Retry mein same seed rakhne se wahi question milta hai. Bracket zero hai, toh y = 2. Har submission ka alag attempt number hai, lekin question ki pehchaan topic aur seed se hoti hai.
+
+Map mein har missed item ek baar aata hai. Correct retry par entry hat jaati hai. Dono attempts score mein rehte hain. Ek sahi, ek galat aur ek correct retry se 2/3 ≈ 67% accuracy hai. Mastery estimate alag hai. Retry ke turant baad sahi answer long-term learning prove nahi karta.
+
+**Interview** — Purana backup kaise chalega? Pehle har topic ka question seed uske previous attempts ka count tha. Usi rule se old rows migrate ki. Import mein saari rows validate hoti hain. Confirm ke baad storage write successful ho tabhi memory replace hoti hai. Blind merge se repeated imports ka score double ho sakta tha. Browser test mein pehle galat answer diya, phir same question solve karke reload par 2/3 verify kiya.
+
+### Voice se example tak
+
+Learner ne “speed” bola. Microphone se chaar seconds tak mono audio aata hai. 16,000 samples/s × 2 bytes × 4 s = 128,000 bytes. WAV ke liye format aur duration pehle check karte hain. Decoder ke paas sirf chhe English choices hain. Speed milne par question box mein “speed 60 m in 5 s” dikhta hai. Learner numbers edit karke Ask dabata hai tabhi answer nikalta hai.
+
+**Real bug** — Pehle audio check sahi words count karta tha lekin galat result par bhi successful exit de sakta tha. Ab ek bhi wrong word ya unsolvable example check fail karta hai. Silent clip decoder tak nahi jaati.
+
+**Interview** — Kya 6/6 ka matlab 100% speech accuracy hai? Nahi. Ye generated clips ka regression test hai. Accent, background noise aur unknown words ke liye alag evaluation chahiye. Isi liye transcript review zaroori hai.
+
+### Search ranking aur source verification
+
+“Turning point” aur “परवलय का शीर्ष” same concept ke do queries hain. Keyword list mein aliases use hote hain. Doosri list TF-IDF word vectors ka cosine use karti hai. Raw scores ke scales alag hain. Isliye reciprocal rank fusion use kiya. Har list mein rank r ka contribution 1/(60+r) hai. Rank 1 aur 2 wala result 1/61 + 1/62 ≈ 0.0325 paata hai. Sirf ek list mein first aane waale ko ≈ 0.0164 milta hai.
+
+Top result ke direct prerequisites ko ek baar add karke maximum four cards rakhte hain. Vertex ke liye Squares aur Substitution dono zaroori hain. Cycle check ke liye DFS mein active nodes ka set rakha. Active node dobara mila toh graph reject hota hai.
+
+**Bug** — “speed of light” ko speed lesson mil raha tha jabki usme light ki speed nahi di gayi. Ab is query par app coverage ki kami batata hai. Aise explicit exclusions har unsupported question ko catch nahi kar sakte. Isi liye retrieved text ko closest lesson bolte hain.
+
+**Interview** — Hash kya prove karta hai? SHA-256 badla toh stored passage ya metadata badla. Galat fact ka hash bhi stable ho sakta hai. Fact-check alag chahiye. 20 curated queries mein Recall@4 = 20/20 versus 14/20 for keywords. Known aliases included hain. Unseen classroom accuracy abhi unknown hai.

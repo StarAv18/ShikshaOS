@@ -1,7 +1,7 @@
 name: Windows readiness
 on:
   push:
-    branches: [feature/device-readiness]
+    branches: [feature/device-readiness, feature/revision-and-recovery]
     paths:
       - 'companion/**'
       - '.github/workflows/windows-readiness.yml'
@@ -24,6 +24,8 @@ jobs:
         run: python -m pip install --no-cache-dir --disable-pip-version-check keyring==25.6.0
       - name: Test local routing and safety checks
         run: python -m unittest discover -s companion
+      - name: Exercise Tk without a microphone or provider
+        run: python companion/check_desktop.py
       - name: Verify disposable credential across two processes
         run: python companion/check_windows.py
       - name: Build and smoke test local studio without publishing binaries

@@ -1,0 +1,152 @@
+[
+  {
+    "card": 1,
+    "language": "English",
+    "sha256": "fd0f34c5b512aac2a27d7a4ae9cae91ba12908b1a76472d5290539afca3f11a7"
+  },
+  {
+    "card": 1,
+    "language": "Hinglish",
+    "sha256": "a361c51552a087e94bb1be840dfb44baf896153f97ea91f5f8fa4d275da1a4af"
+  },
+  {
+    "card": 1,
+    "language": "Hindi",
+    "sha256": "76f9c6f7a6cf79f6f2b12c9075c3cc2382bd065155f10bc760e7e202a3b773fa"
+  },
+  {
+    "card": 2,
+    "language": "English",
+    "sha256": "3d2fc97c8b8315321072e65623fe5824cf0c081529209bac5209929d045a6f7b"
+  },
+  {
+    "card": 2,
+    "language": "Hinglish",
+    "sha256": "b49e83c3dede08767f3783750cdd8136a10b21435c8b86c4516c474f416668c2"
+  },
+  {
+    "card": 2,
+    "language": "Hindi",
+    "sha256": "a5c44e1fd7fd0957ade533c7314c87697a906b696fc3cf5b4efa84ae0fd68e3d"
+  },
+  {
+    "card": 3,
+    "language": "English",
+    "sha256": "8ee687012d7b3a3b6c890bf75a257d5e5556bb0be87a9ce8bfee78e89d31c2b5"
+  },
+  {
+    "card": 3,
+    "language": "Hinglish",
+    "sha256": "44005f2dbdaf37ce28c0065cec2fdd38daa9ce55ceaf413c24b7d640907d0ab9"
+  },
+  {
+    "card": 3,
+    "language": "Hindi",
+    "sha256": "3a9d277974595db1d8f7814ac7a66c4289e257a4511b18aef4bfbfbab3384e23"
+  },
+  {
+    "card": 4,
+    "language": "English",
+    "sha256": "0011d35c16d8786769a4d12a6295e3032980cb16344cbe00ed26885afc86f53e"
+  },
+  {
+    "card": 4,
+    "language": "Hinglish",
+    "sha256": "3eab963867c645f968333d036207dd29c80f9c59762fa2f0f1ea1c6af246e0d3"
+  },
+  {
+    "card": 4,
+    "language": "Hindi",
+    "sha256": "12d0399a43ee88b66380dddfd4f3b1a031f36c1f0d98ab5fffea82a5cf657aaf"
+  },
+  {
+    "card": 5,
+    "language": "English",
+    "sha256": "4c0b664391eb061da6b56a0901cb80b18bb5f61bebfb2c08b36b06e04641c689"
+  },
+  {
+    "card": 5,
+    "language": "Hinglish",
+    "sha256": "a2378cafa20d2dd1739f9e87fb372c422c571201f6c9ce20467984e81e86971d"
+  },
+  {
+    "card": 5,
+    "language": "Hindi",
+    "sha256": "8fe073d00242de5f52dda0adfc3ad201607b9716f2e3bbcfe635d7f4c014c00c"
+  },
+  {
+    "card": 6,
+    "language": "English",
+    "sha256": "1449382e20f3f440f4a51a47c365c4360519c9d1da622a602bbcd8862dff237a"
+  },
+  {
+    "card": 6,
+    "language": "Hinglish",
+    "sha256": "e45c1c735fc134ae63e9f5a62ffade27fd7ccae4f35ce4d73e46eafd325469ae"
+  },
+  {
+    "card": 6,
+    "language": "Hindi",
+    "sha256": "fde0fafb94ac1a3e306dc38d5957580cf964c882f79c57e02745c335b10e6583"
+  },
+  {
+    "card": 7,
+    "language": "English",
+    "sha256": "00ab618f0197e30d33e0ff0f5a2c06416514cee566a7df562c58b3af0e4cf2df"
+  },
+  {
+    "card": 7,
+    "language": "Hinglish",
+    "sha256": "089411209e0f8dc4c2de38b8a0e2c7dad845fbbb3aedff391dc68f212119b5eb"
+  },
+  {
+    "card": 7,
+    "language": "Hindi",
+    "sha256": "80f54a2120313f8afc12672fbcabce8595fb12a24a155f138d41d5a7f993f874"
+  },
+  {
+    "card": 8,
+    "language": "English",
+    "sha256": "c40d7fcd9d0a076daf148375d6f4e2f2345caba116f336ad8890771ab9b6e17a"
+  },
+  {
+    "card": 8,
+    "language": "Hinglish",
+    "sha256": "e87c0b6e0694aa05fe4b027ac58a6f152565bbf4108c3af8de2c4313ccae3f5c"
+  },
+  {
+    "card": 8,
+    "language": "Hindi",
+    "sha256": "76ae605a944fa12dfc7d5d91248f4b302b1175b5c852ccd4207398a34fea48ec"
+  },
+  {
+    "card": 9,
+    "language": "English",
+    "sha256": "93a4c52cfe85513855a5c70cb43f773f4ace7971225f9bdb8731bc31e4ad3c78"
+  },
+  {
+    "card": 9,
+    "language": "Hinglish",
+    "sha256": "c269a4c39b0f2427afa13bc8da77f915fe9679c565c6fbd19a05bb24ae670df7"
+  },
+  {
+    "card": 9,
+    "language": "Hindi",
+    "sha256": "858fd572fa94cbad45707cad2dbf66046eb3edec22e0bdbcbe778fa2cbda68a1"
+  },
+  {
+    "card": 10,
+    "language": "English",
+    "sha256": "3219dd375486cc24ef6fe3d5c90015140e3bfe095f578284f2da1a10958ad35a"
+  },
+  {
+    "card": 10,
+    "language": "Hinglish",
+    "sha256": "7cfcf6683f5772ad80573e4b9e50d1a993fe66065db2dd35f90fc6dc925d8c08"
+  },
+  {
+    "card": 10,
+    "language": "Hindi",
+    "sha256": "c13625f7ec0f13d188c1b73da06d7abd1cc46cb578301565fc571de6f70326e4"
+  }
+]

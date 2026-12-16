@@ -1,29 +1,55 @@
+// Ordered attempts. Old three-column exports used a per-topic counter as the item seed.
+function parseHistory(text) {
+  if (typeof text !== "string" || text.length > 2000000) throw Error();
+  const rows = JSON.parse(text);
+  if (!Array.isArray(rows) || rows.length > 40000) throw Error();
+  const counts = Array(10).fill(0),
+    now = Date.now();
+  return rows.map((row, index) => {
+    if (!Array.isArray(row) || ![3, 5].includes(row.length)) throw Error();
+    const [i, ok, t, n = counts[i], id = index + 1] = row;
+    if (
+      !Number.isInteger(i) ||
+      i < 0 ||
+      i >= 10 ||
+      typeof ok !== "boolean" ||
+      !Number.isSafeInteger(t) ||
+      t < 0 ||
+      t > now ||
+      !Number.isInteger(n) ||
+      n < 0 ||
+      n > counts[i] ||
+      id !== index + 1
+    )
+      throw Error();
+    counts[i]++;
+    return [i, ok, t, n, id];
+  });
+}
 function tracker(store) {
   let data = [],
-    saved = true;
+    saved = true,
+    snapshot = null,
+    damaged = false;
   try {
-    data = JSON.parse(store.load() || "[]");
-    if (
-      !Array.isArray(data) ||
-      !data.every(
-        ([i, ok, t]) =>
-          Number.isInteger(i) &&
-          i >= 0 &&
-          i < 10 &&
-          typeof ok === "boolean" &&
-          Number.isFinite(t) &&
-          t >= 0 &&
-          t <= Date.now(),
-      )
-    )
-      data = [];
+    snapshot = store.load() ?? null;
+    if (snapshot !== null) data = parseHistory(snapshot);
   } catch {
     saved = false;
-    data = [];
+    damaged = snapshot !== null;
   }
-  function write() {
+  function write(rows, replace = false) {
+    if (damaged && !replace) throw Error();
+    if ((store.load() ?? null) !== snapshot) throw Error();
+    const value = JSON.stringify(rows);
+    store.save(value);
+    snapshot = value;
+    damaged = false;
+    saved = true;
+  }
+  function persist() {
     try {
-      store.save(JSON.stringify(data));
+      write(data);
     } catch {
       saved = false;
     }
@@ -51,13 +77,47 @@ function tracker(store) {
   }
   return {
     summary,
-    record(i, ok) {
-      data.push([i, ok, Date.now()]);
-      write();
+    lastTopic: () => data.at(-1)?.[0],
+    missed() {
+      const open = new Map();
+      for (const [i, ok, , n] of data) {
+        const key = i + "-" + n;
+        if (ok) open.delete(key);
+        else open.set(key, { i, n });
+      }
+      return [...open.values()].sort((a, b) => a.i - b.i);
+    },
+    record(i, ok, n = summary(i).total) {
+      if (
+        !Number.isInteger(i) ||
+        i < 0 ||
+        i >= 10 ||
+        typeof ok !== "boolean" ||
+        !Number.isInteger(n) ||
+        n < 0 ||
+        n > summary(i).total
+      )
+        throw Error();
+      if (data.length >= 40000) return false;
+      data.push([i, ok, Date.now(), n, data.length + 1]);
+      persist();
+      return true;
+    },
+    restore(text, approve) {
+      const rows = parseHistory(text);
+      if (!rows.length) throw Error();
+      if (!approve(rows.length, data.length)) return false;
+      write(rows, true);
+      data = rows;
+      return true;
     },
     clear() {
       data = [];
-      write();
+      try {
+        write(data, true);
+      } catch {
+        saved = false;
+      }
     },
     persistent: () => saved,
     export: () => JSON.stringify(data),
