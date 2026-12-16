@@ -73,27 +73,45 @@ function draw() {
     ", " +
     k +
     ')</text><text x="540" y="142">x</text><text x="290" y="18">y</text>';
-  id("explain").textContent =
-    (id("lang").value === "English"
-      ? "At x = " + h + ", the squared term is zero. The vertex is "
-      : "Jab x = " + h + ", square wala term zero hai. Turning point hai ") +
-    "(" +
-    h +
-    ", " +
-    k +
-    "). " +
-    (a > 0 ? "∪ Minimum" : "∩ Maximum");
+  explain();
   x = h + [0, 1, -2, 3, -1, 2, -3][n % 7];
-  id("q").textContent = "When x = " + x + ", what is y?";
+  updateQuestion();
   done = false;
   id("answer").value = "";
   id("response").textContent = "";
   id("next").hidden = true;
   $("form button").disabled = false;
 }
+function explain() {
+  id("explain").textContent =
+    (id("lang").value === "English"
+      ? "At x = " + h + ", the squared term is zero. The vertex is "
+      : id("lang").selectedIndex === 2
+        ? "x = " + h + " पर वर्ग वाला पद शून्य है। शीर्ष है "
+        : "Jab x = " + h + ", square wala term zero hai. Turning point hai ") +
+    "(" +
+    h +
+    ", " +
+    k +
+    "). " +
+    (id("lang").selectedIndex === 2
+      ? a > 0
+        ? "∪ न्यूनतम"
+        : "∩ अधिकतम"
+      : a > 0
+        ? "∪ Minimum"
+        : "∩ Maximum");
+}
+function updateQuestion() {
+  id("q").textContent = [
+    "When x = " + x + ", what is y?",
+    "x = " + x + " par y kya hai?",
+    "x = " + x + " पर y का मान क्या है?",
+  ][id("lang").selectedIndex];
+}
 $("form").onsubmit = (e) => {
   e.preventDefault();
-  if (done) return;
+  if (done || !Number.isFinite(id("answer").valueAsNumber)) return;
   done = true;
   const y = value(a, h, k, x),
     ok = id("answer").valueAsNumber === y;
@@ -113,7 +131,10 @@ $("form").onsubmit = (e) => {
   $("form button").disabled = true;
 };
 fields.forEach((f) => (f.oninput = draw));
-id("lang").onchange = draw;
+id("lang").onchange = () => {
+  explain();
+  updateQuestion();
+};
 id("next").onclick = () => {
   n++;
   draw();
@@ -125,9 +146,25 @@ id("clear").onclick = () => {
   draw();
 };
 id("reset").onclick = () => {
+  if (location.hash) {
+    try {
+      history.replaceState(null, "", location.href.split("#")[0]);
+    } catch {
+      location.hash = "";
+    }
+  }
   fields.forEach((f) => (f.value = f.defaultValue));
   n = 0;
   draw();
 };
-draw();
+function startGraph() {
+  const plot = graphFromHash(location.hash);
+  if (plot) fields.forEach((f) => (f.value = String(plot[f.id])));
+  n = 0;
+  draw();
+  if (!plot && location.hash)
+    id("response").textContent = "Invalid graph settings. Use the sliders.";
+}
+window.addEventListener("hashchange", startGraph);
+startGraph();
 score();

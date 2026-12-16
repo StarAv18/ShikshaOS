@@ -19,3 +19,5 @@ Both retrieval lists, graph checks and formula evaluation are local. SHA-256 che
 The portable tutor builds use a local Python environment, no hosted inference and no credential store. The Windows build downloads Python packaging tools only. No binary upload, paid signing, paid CI or remote GPU is configured. Windows checks stay on the public-only standard runner with the existing timeout.
 
 The TLS privacy fixture runs only on loopback with synthetic data and test-only rates. No live service, platform key, external certificate authority or billable request is involved. Token counts are informational. They do not enable spending.
+
+Guided practice uses local arithmetic, existing static files and synthetic examples. No new service, billable job, key, provider call or network fallback. The standalone download works without a hosting account. Existing cloud gates remain closed.

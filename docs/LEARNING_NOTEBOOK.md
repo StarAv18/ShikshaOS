@@ -123,3 +123,15 @@ Interview mein bol sakte hain ki asli key ke bina boundary test ki. Random dummy
 **Budget aur privacy** — Quote stale ho toh vault padhne se pehle request rok dete hain. Charge reserve karte waqt lock ke andar dobara check karte hain. Receipt mein valid input aur output token counts hi jaate hain. Agar provider usage nahi batata toh UI blank rehti hai. Missing usage ko zero maan lena galat hoga.
 
 **Storage failure** — Kabhi adapter likhne ke baad error de sakta hai. Read-back se saved value verify karte hain. Failure par cleanup try hota hai. Agar deletion verify na ho toh us vault se next read block hoti hai. Provider par revoke karna alag step hai.
+
+## Guided practice and teacher evidence
+
+**Problem.** Agar learner abhi hint dekh kar question solve kare, kal concept yaad rahega kya? Immediate retry accuracy mein count hoti hai. Delayed recall ko alag track karte hain. Har galat attempt se direct prerequisite ka review time t + 86,400,000 ms banta hai. Monday 4 pm ki galti ke baad Tuesday 3 pm ka correct answer review close nahi karega. Tuesday 4 pm ya uske baad karega. Repeated miss deadline aage nahi karta.
+
+**Implementation.** Attempt log ko order mein replay karo. Map ki key prerequisite hai aur Set mein usse linked topics hain. Do topics ki same weakness ho to ek hi review milta hai. Separate reminders table se restore mein inconsistent state aa sakti thi. Replay ka cost O(attempts × maximum direct prerequisites) hai. Device clock badalne se due time affect ho sakta hai. 24 hours ek design choice hai. Learning gain measure karne ke liye independent delayed test chahiye.
+
+**Graph.** y = a(x − h)² + k mein x = h pe square zero hota hai, isliye vertex (h,k) hai. y = (x − 3)² − 1 mein y(4) = 1 − 1 = 0. Input mein sirf supported numbers parse hote hain. Link se lab same values load karta hai. Arbitrary JS execute karne ki zaroorat nahi hai.
+
+**Real bug.** Speed = distance / time. Demo mein distance ko wrong answer maana tha. Time 1 second ho toh numeric answer same aata hai! Ab example values alag choose ki hain aur quiz engine se saare 240 answers dobara check hote hain.
+
+**Interview.** Teacher ko suggestion ka reason kaise dikhaoge? Original question, synthetic response aur worked answer dikhao. Wrong count ke saath total attempts bhi dikhao. Is demo se real student ke baare mein prediction claim nahi kar sakte.

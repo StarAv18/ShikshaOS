@@ -130,6 +130,11 @@ console.log("DOM integration passed with storage enabled and denied");
       fs.readFileSync("dist/notes.js", "utf8") +
       "\nreturn {noteIndex,noteMatches}})()",
   );
+  const repeated = run.noteIndex("speed\rspeed\u2028speed\r\nspeed formula");
+  assert.equal(run.noteMatches(repeated, "speed").length, 2);
+  assert.equal(repeated[0].line, 1);
+  assert.equal(repeated[1].line, 4);
+  assert.throws(() => run.noteIndex("bad\0data"));
   const index = run.noteIndex("first\nTest speed formula\nगति और त्वरण");
   assert.equal(run.noteMatches(index, "speed")[0].line, 2);
   assert.equal(run.noteMatches(index, "त्वरण")[0].line, 3);
@@ -204,4 +209,51 @@ recovery().catch((e) => {
   assert.match(ask("७ का वर्ग क्या है?").textContent, /49/);
   assert.match(ask("speed of light").textContent, /do not cover/);
   w.close();
+}
+
+{
+  const w = mount("index.html"),
+    d = w.document,
+    get = (id) => d.getElementById(id);
+  get("query").value = "y = (x − 3)² − 1";
+  get("ask").requestSubmit();
+  const link = get("results").querySelector("a");
+  assert.equal(link.getAttribute("href"), "algebra.html#plot/1/3/-1");
+  assert.match(get("results").textContent, / = 0/);
+  get("query").value = "y=0x²";
+  get("ask").requestSubmit();
+  assert(!get("results").querySelector("a"));
+  w.location.hash = "practice/3";
+  w.onhashchange();
+  get("answer").value = "999";
+  get("solve").requestSubmit();
+  w.location.hash = "progress";
+  w.onhashchange();
+  assert.equal(get("review-plan").querySelectorAll("a").length, 2);
+  const before = w.localStorage.getItem("records-v1");
+  w.location.hash = "class";
+  w.onhashchange();
+  const first = d.querySelector(".intervention");
+  first.querySelector("summary").click();
+  assert(first.open);
+  assert.match(first.textContent, /A-\d+/);
+  get("swap").click();
+  assert.match(get("class-total").textContent, /120 attempts · 7 active/);
+  assert(!d.querySelector(".intervention[open]"));
+  assert(!d.body.textContent.includes("A-"));
+  assert.equal(before, w.localStorage.getItem("records-v1"));
+  w.close();
+  const a = mount("algebra.html"),
+    doc = a.document;
+  a.location.hash = "plot/1/3/-1";
+  a.dispatchEvent(new a.HashChangeEvent("hashchange"));
+  assert.equal(doc.getElementById("eq").textContent, "y = (x − 3)² − 1");
+  doc.getElementById("answer").value = "-1";
+  doc.querySelector("form").requestSubmit();
+  doc.getElementById("lang").selectedIndex = 2;
+  doc.getElementById("lang").onchange();
+  assert.match(doc.getElementById("explain").textContent, /शीर्ष/);
+  assert(doc.querySelector("form button").disabled);
+  assert.equal(doc.getElementById("score").textContent, "1 / 1");
+  a.close();
 }

@@ -2,11 +2,14 @@
 function noteIndex(data) {
   if (typeof data !== "string" || data.length > 250000 || data.includes("\0"))
     throw RangeError();
-  const lines = data.split(/\r?\n/),
+  const lines = data.split(/\r\n|[\n\r\u2028\u2029]/),
+    seen = new Set(),
     index = [];
   lines.forEach((line, n) => {
     const pieces = line.match(/.{1,420}/gu) || [];
     for (const part of pieces) {
+      if (seen.has(part)) continue;
+      seen.add(part);
       const terms = new Set(tokens(part));
       if (terms.size) index.push({ line: n + 1, quote: part, terms });
     }
@@ -76,13 +79,14 @@ function notesPanel() {
     try {
       if (file.size > 250000 || !/\.(txt|md)$/i.test(file.name)) throw Error();
       const data = await file.text();
-      if (turn !== reading) return;
+      if (turn !== reading || !input.isConnected) return;
       loadedNotes = noteIndex(data);
       if (!loadedNotes.length) throw Error();
       nameOfNotes = file.name;
       name.textContent = nameOfNotes;
       showNotes(el("query").value);
     } catch {
+      if (turn !== reading || !input.isConnected) return;
       name.textContent = "Select a nonempty plain-text file up to 250 KB.";
     }
   };

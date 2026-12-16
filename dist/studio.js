@@ -38,6 +38,36 @@ const button = (href, label) =>
   '<a class="btn primary" href="' + href + '">' + label + "</a>";
 const art =
   '<svg class="art" viewBox="0 0 300 250" aria-hidden="true"><defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#729486" stroke-width=".8"/></pattern></defs><rect width="300" height="250" fill="url(#grid)"/><path d="M15 162H285 M150 10V240" stroke="#c9e3d4" stroke-dasharray="5 5"/><path d="M39 10 Q150 404 261 10" stroke="#dcfa98" stroke-width="5" fill="none"/><path d="M60 220 Q167 10 271 205" stroke="#87d5bf" stroke-width="3" stroke-dasharray="5 6" fill="none"/><circle cx="150" cy="207" r="10" fill="#ffb57b"/><circle cx="205" cy="159" r="6" fill="#fff"/></svg>';
+function duePanel() {
+  const now = Date.now(),
+    plan = db.reviews(prerequisites);
+  if (!plan.length) return "";
+  return (
+    '<article id="review-plan"><small>Based on missed questions</small><h2>Prerequisite practice</h2><p class="muted">One correct answer in each topic on or after its review date completes the review. Earlier retries still count toward accuracy.</p>' +
+    plan
+      .map(
+        (r) =>
+          '<a class="tile" href="#practice/' +
+          r.i +
+          '"><div><b>' +
+          lessons[r.i][0] +
+          "</b><br>For " +
+          r.topics.map((i) => lessons[i][0]).join(", ") +
+          "</div><span>" +
+          (r.due <= now
+            ? "Due now →"
+            : new Date(r.due).toLocaleString(undefined, {
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit",
+              })) +
+          "</span></a>",
+      )
+      .join("") +
+    "</article>"
+  );
+}
 function reviewPanel() {
   const items = db.missed();
   if (!items.length) return "";
@@ -72,7 +102,7 @@ function learn() {
     art +
     "<small>Interactive lab &nbsp; / &nbsp; Algebra</small><h2>Shape a parabola</h2><p>Move the turning point and predict where the curve will go.</p>" +
     button("algebra.html", "Open lab →") +
-    '</div><article><h2>Ask a question</h2><p class="muted">Search notes or solve a supported example, entirely on this device.</p><form class="row" id="ask"><input id="query" type="search" required maxlength="250" aria-label="Lesson question" placeholder="What is a turning point?"><button class="primary">Search</button><button type="button" id="talk">Speak</button><button type="button" id="stop">Stop</button></form><div class="row examples"><button>60 m in 5 s</button><button>x² + 5x + 6 = 0</button><button>pendulum 2 s × 4</button></div><div id="notice" role="status" class="notice"></div><div id="results" aria-live="polite"></div></article><article><div class="between"><h3>Lesson practice</h3><span class="badge">' +
+    '</div><article><h2>Ask a question</h2><p class="muted">Search notes or solve a supported example, entirely on this device.</p><form class="row" id="ask"><input id="query" type="search" required maxlength="250" aria-label="Lesson question" placeholder="What is a turning point?"><button class="primary">Search</button><button type="button" id="talk">Speak</button><button type="button" id="stop">Stop</button></form><div class="row examples"><button>60 m in 5 s</button><button>x² + 5x + 6 = 0</button><button>pendulum 2 s × 4</button><button>y = (x − 3)² − 1</button></div><div id="notice" role="status" class="notice"></div><div id="results" aria-live="polite"></div></article><article><div class="between"><h3>Lesson practice</h3><span class="badge">' +
     s.right +
     " / " +
     s.total +
@@ -81,6 +111,7 @@ function learn() {
     ' <a class="btn" href="#test">Take a 5-question check</a>' +
     "</article>" +
     reviewPanel() +
+    duePanel() +
     "</div>" +
     catalog() +
     "</div>";
@@ -131,6 +162,37 @@ function learn() {
     el("notice").textContent = "";
     lastQuery = q.value.trim();
     showNotes(lastQuery);
+    if (/^(?:graph\s+)?y\s*=/i.test(lastQuery)) {
+      const plot = parseParabola(lastQuery);
+      if (!plot) {
+        el("results").textContent =
+          "Use y = a(x − h)² + k with whole numbers. Choose a from −3 to 3 except zero, h from −4 to 4 and k from −3 to 3.";
+        return;
+      }
+      const { a, h, k } = plot;
+      el("results").innerHTML =
+        '<div class="example"><b>' +
+        equation(a, h, k) +
+        "</b><p>Vertex (" +
+        h +
+        ", " +
+        k +
+        ") · " +
+        (a > 0 ? "Minimum" : "Maximum") +
+        "</p><p>At x = 4, y = " +
+        a +
+        " × (" +
+        (4 - h) +
+        ")² + (" +
+        k +
+        ") = " +
+        value(a, h, k, 4) +
+        "</p>" +
+        button(graphLink(plot), "Open this graph →") +
+        "</div>" +
+        lessonLink(3);
+      return;
+    }
     const calc = calculate(lastQuery);
     if (calc) {
       el("results").innerHTML =
@@ -479,27 +541,101 @@ function progress() {
     button("#lesson/" + first.i, lessons[first.i][0]) +
     "</article>" +
     reviewPanel() +
+    duePanel() +
     "<article><small>Prerequisite map</small>" +
     graph +
     "</article></div></div>";
 }
 function teacher() {
-  const rows = cohort(group),
-    weekly = rows.filter((r) => r.gap < 7).length,
-    flag = rows.filter((r) => r.gap >= 7 || r.right <= 5);
+  const { rows, counts, weekly, total } = classroom(group, quiz);
+  const right = rows.reduce((n, r) => n + r.right, 0);
+  const flag = rows.filter((r) => r.gap >= 7 || r.right <= 5);
   view.innerHTML =
-    '<small>Synthetic classroom · no student records</small><h1>Teacher demo</h1><p><a class="btn primary" href="#insights">Explore return rates and predictions →</a></p><div class="grid"><article><div class="between"><h2>Class ' +
+    "<small>Synthetic classroom · no student records</small><h1>Teacher demo</h1>" +
+    '<div class="between"><h2>Class ' +
     group +
-    '</h2><button id="swap">Switch class</button></div><p>12 sample learners · ' +
-    rows.reduce((sum, r) => sum + r.right, 0) +
-    " correct out of 120</p><label>Active in the last week · " +
+    '</h2><button id="swap">Switch class</button></div>' +
+    '<p id="class-total">' +
+    rows.length +
+    " sample learners · " +
+    right +
+    " correct out of " +
+    total +
+    " attempts · " +
     weekly +
-    ' / 12<progress max="12" value="' +
-    weekly +
-    '"></progress></label><div class="table"><b>ID</b><b>Score</b><b>Days away</b><b>Review</b></div>' +
-    rows
+    " active this week</p>" +
+    '<div class="grid"><div class="stack"><article><small>Sample answers · Class ' +
+    group +
+    "</small><h2>What to revisit</h2><p>Open a topic for a teaching suggestion and the answers behind it. Check the reasoning with learners before drawing conclusions.</p>" +
+    counts
+      .map(
+        (c) =>
+          '<details class="intervention"><summary>' +
+          lessons[c.i][0] +
+          " · " +
+          c.evidence.length +
+          " of " +
+          rows.length +
+          ' missed</summary><div class="example"><b>Possible pattern · ' +
+          c.title +
+          "</b><p>" +
+          c.move +
+          "</p></div>" +
+          c.evidence
+            .map(
+              (a) =>
+                "<p><b>" +
+                a.label +
+                "</b> · " +
+                a.question +
+                "<br>Answered " +
+                a.entered +
+                " · Expected " +
+                a.expected +
+                "<br>" +
+                practiceSteps(a.i, a.n) +
+                " = " +
+                a.expected +
+                "</p>",
+            )
+            .join("") +
+          '<p class="muted">Synthetic examples · Lesson ' +
+          num(c.i) +
+          "</p></details>",
+      )
+      .join("") +
+    "</article><article><h2>" +
+    flag.length +
+    " suggested check-ins</h2><p>Offer help after a week away or a score of 5/10 or less.</p>" +
+    flag
       .map(
         (r) =>
+          "<p><b>" +
+          r.label +
+          "</b> · " +
+          [
+            r.gap >= 7 ? r.gap + " days away" : "",
+            r.right <= 5 ? r.right + "/10 correct" : "",
+          ]
+            .filter(Boolean)
+            .join(" · ") +
+          "</p>",
+      )
+      .join("") +
+    "</article></div><article><small>Fictional roster</small><h2>Activity</h2><label>Active in the last week · " +
+    weekly +
+    " / " +
+    rows.length +
+    '<progress max="' +
+    rows.length +
+    '" value="' +
+    weekly +
+    '"></progress></label>' +
+    '<div class="table"><b>ID</b><b>Score</b><b>Days away</b><b>First miss</b></div>' +
+    rows
+      .map((r) => {
+        const first = r.attempts.find((a) => !a.ok);
+        return (
           '<div class="table"><span>' +
           r.label +
           "</span><span>" +
@@ -507,29 +643,16 @@ function teacher() {
           "/10</span><span>" +
           r.gap +
           "</span><span>" +
-          lessons[r.topic][0] +
-          "</span></div>",
-      )
+          (first ? lessons[first.i][0] : "None") +
+          "</span></div>"
+        );
+      })
       .join("") +
-    "</article><article><small>Illustrative rule</small><h2>" +
-    flag.length +
-    " suggested check-ins</h2><p>Offer help after a week away or a score of 5/10 or less. These are fictional examples.</p>" +
-    flag
-      .map(
-        (r) =>
-          '<a class="tile" href="#lesson/' +
-          r.topic +
-          '">' +
-          r.label +
-          " · Review " +
-          lessons[r.topic][0] +
-          " →</a>",
-      )
-      .join("") +
-    "</article></div>";
+    '<p><a class="btn primary" href="#insights">Explore return rates and predictions →</a></p></article></div>';
   el("swap").onclick = () => {
     group = group === "A" ? "B" : "A";
     teacher();
+    el("swap").focus();
   };
 }
 function settings() {

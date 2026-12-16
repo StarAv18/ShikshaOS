@@ -77,6 +77,27 @@ function tracker(store) {
   }
   return {
     summary,
+    reviews(graph) {
+      const pending = new Map();
+      for (const [i, ok, time] of data) {
+        if (ok) {
+          if (pending.has(i) && pending.get(i).due <= time) pending.delete(i);
+          continue;
+        }
+        for (const prior of graph[i]) {
+          if (!pending.has(prior))
+            pending.set(prior, {
+              i: prior,
+              due: time + 86400000,
+              topics: new Set(),
+            });
+          pending.get(prior).topics.add(i);
+        }
+      }
+      return [...pending.values()]
+        .map((r) => ({ ...r, topics: [...r.topics] }))
+        .sort((a, b) => a.due - b.due || a.i - b.i);
+    },
     lastTopic: () => data.at(-1)?.[0],
     missed() {
       const open = new Map();
@@ -137,3 +158,92 @@ function cohort(group) {
   });
 }
 if (typeof module !== "undefined") module.exports = { tracker, cohort };
+// Generate the actual answers underlying this synthetic classroom's scores.
+const teachingMoves = [
+  [
+    "Sign reversed",
+    "Draw a number line. Subtracting a negative moves to the right.",
+  ],
+  [
+    "Negative input became positive",
+    "Substitute in brackets, then multiply before adding.",
+  ],
+  [
+    "Negative square",
+    "Write both negative factors and check the product sign.",
+  ],
+  [
+    "Forgot the vertical shift",
+    "Circle the constant left after the bracket becomes zero.",
+  ],
+  [
+    "Added the constants",
+    "Multiply the two constant terms before expanding the rest.",
+  ],
+  [
+    "Reported distance as speed",
+    "Draw equal one-second intervals and split the total distance.",
+  ],
+  [
+    "Reported the velocity change",
+    "Divide the velocity change by the two-second interval.",
+  ],
+  [
+    "Used time instead of time squared",
+    "Compare the distance after one second and two seconds.",
+  ],
+  [
+    "Forgot to divide by gravity",
+    "Write the range formula with units and cancel one factor of acceleration.",
+  ],
+  [
+    "Multiplied the period by four",
+    "Sketch the square-root relationship. The period doubles.",
+  ],
+];
+function classroom(group, makeQuiz) {
+  const rows = cohort(group).map((row, j) => {
+    const attempts = Array.from({ length: 10 }, (_, offset) => {
+      const i = (row.topic + offset) % 10,
+        n = 1 + ((j + offset) % 4);
+      const [question, expected] = makeQuiz(i, n);
+      const a = 2 + (n % 8),
+        b = 1 + ((n + Math.floor(n / 8)) % 5);
+      const wrong = [
+        a - b,
+        2 * a + b,
+        -a * a,
+        0,
+        a + b,
+        a * b,
+        2 * a,
+        5 * a,
+        100 * a * a,
+        4 * a,
+      ][i];
+      const missed = offset < 10 - row.right;
+      const entered = missed ? wrong : expected;
+      return { i, n, question, expected, entered, ok: entered === expected };
+    });
+    return { ...row, attempts, right: attempts.filter((t) => t.ok).length };
+  });
+  const counts = teachingMoves
+    .map(([title, move], i) => {
+      const evidence = rows.flatMap((r) =>
+        r.attempts
+          .filter((a) => a.i === i && !a.ok)
+          .map((a) => ({ ...a, label: r.label })),
+      );
+      return { i, title, move, evidence };
+    })
+    .filter((c) => c.evidence.length)
+    .sort((a, b) => b.evidence.length - a.evidence.length || a.i - b.i);
+  return {
+    rows,
+    counts,
+    weekly: rows.filter((r) => r.gap < 7).length,
+    total: rows.reduce((n, r) => n + r.attempts.length, 0),
+  };
+}
+
+if (typeof module !== "undefined") module.exports.classroom = classroom;
