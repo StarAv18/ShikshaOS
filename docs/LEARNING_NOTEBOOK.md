@@ -18,3 +18,17 @@ Accuracy = correct / attempts. Bayesian tracker ka prior 0.5 hai. Slip 0.1, gues
 
 ## 6 • Provider boundary
 Browser mein key store nahi karni. Native Python window se local Ollama ko fixed loopback address pe question jaata hai. Personal cloud gate abhi off hai. Canary ka matlab synthetic value. Test mein provider wahi value return kare toh UI ko generic error milna chahiye. Real Windows vault test abhi pending hai.
+
+## 7 • Release and interviews
+
+**Question — Search kaise kaam karta hai?** Har note mein terms count karo. Jo words bahut notes mein hain unko kam weight do. IDF = log(11 / (1 + document frequency)) + 1. Vector ko unit length par normalise karo. Query aur note ka dot product cosine similarity deta hai. Keyword count aur phrase bonus add hote hain. Ye sparse retrieval hai. Isme neural embedding training nahi hui.
+
+**Dry run — query “jhula”.** Direct keyword absent hai. Dictionary se pendulum ko 3 points milte hain. Source card 10 dikhta hai. Uski prerequisite card 8 hai. Question ka exact answer notes mein na ho toh guess karne ki jagah source check karo.
+
+**Question — quiz mein 100% aur estimate 84% kyun?** Ek correct attempt ka score 1/1 hai. Model ko guessing ka chance 0.2 lagta hai. Correct posterior = 0.45 / (0.45 + 0.10). Learning transition add karne par 83.64% aata hai. Ye illustrative probability hai. Calibration ke liye naye students ke held-out answers chahiye.
+
+**Bug diary.** Early question generator mein consecutive vertex questions ka same answer aa raha tha. Ab second parameter attempt ke saath change hota hai. Local cache update ke liye version badla. Hosted private page ko cache nahi karte.
+
+**Demo.** Pehle jhula search karo. Moon gravity select karo, period compare karo. Practice mein ek answer do, progress dikhao. Last mein Teacher demo ka synthetic label aur check-in rule explain karo. Live speech tabhi dikhao jab device support verify ho.
+
+**Scale discussion.** Ten notes ka linear scan simple hai. Large corpus ke liye inverted index aur held-out retrieval evaluation use karenge. Hosted student sync se pehle tenant isolation, consent aur actual free limits verify karne honge.

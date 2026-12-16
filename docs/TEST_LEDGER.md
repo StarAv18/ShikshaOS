@@ -16,3 +16,10 @@ Voice — simulated denial, silence, transcript, cancellation and fallback passe
 Physics — no-drag range, peak, pendulum length ratio and invalid inputs checked.
 Learning — passed local mastery, storage and synthetic class checks. No real roster or account integration.
 Provider — mocked local/cloud routes, denial, redirect rejection, redaction, quota and session removal passed. Windows and installed model checks pending.
+
+## Studio release candidate
+
+- Node suites cover 400 generated question instances for finite targets, directed prerequisites, unsupported search, physical limits, storage errors, progress replay and synthetic cohort selection. Retrieval top-1 was 6/10 with keywords and 10/10 with phrase expansion on the same small authored set. No out-of-sample claim.
+- DOM checks exercise the website with storage both available and blocked, including quiz feedback, clear, language, class switching and simulations. These are simulated document checks.
+- Local browser preview covered jhula search, Hindi explanation, vertex practice, 84% illustrative mastery after one correct response, class switching, Earth and Moon gravity, play and reset.
+- Python mock tests cover provider exceptions and refusal paths. No live AI or audio hardware was used. Windows Credential Manager, Ollama, real microphone, screen reader, mobile device, offline restart and hosted sign-in require separate evidence.

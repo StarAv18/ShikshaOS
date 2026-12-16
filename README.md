@@ -1,34 +1,41 @@
 # ShikshaOS
 AI Learning Infrastructure for Bharat
 
-## Algebra Lab · Class 10
+## Learning Studio • browser prototype
 
-Explore **y = a(x − h)² + k** by changing curvature and moving the vertex. Switch between English and Hinglish explanations, predict y and check the substitution step by step.
+Study ten original notes in English, Hinglish or Hindi, practise substitution and mechanics, and try three interactive labs. Search uses sparse text vectors and a small phrase dictionary on the device. Results link to their source notes and prerequisite topics. A general-purpose chatbot is outside this release.
 
-Try this experiment. Start with the default graph, set h to 3 and leave k at −1. The minimum moves one unit right. What happens to the minimum when a becomes negative?
+### Run
 
-## Run locally
-
-Use Node.js for checks and Python 3 for a local static server. There are no packages to install.
+The web runtime needs only the static files in `dist/`. Use a dedicated local port.
 
 ```sh
-node --check dist/app.js
-node test.cjs
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-On Windows, substitute `py` for `python3`. Open [localhost:8080](http://localhost:8080). The tracked files in `dist/` are the application source.
+On Windows use `py` in place of `python3`. Open [localhost:8080](http://localhost:8080). Search for “jhula”, follow the pendulum note and change gravity. Switch to Practice, submit an answer and check Progress. The original [Algebra Lab](dist/algebra.html) has its own history.
 
-## Data and costs
+### Test
 
-The lab stores correct and total attempt counts in the browser when storage is available. Clear history resets them. The application makes no AI requests and requires no API keys. See the [cost policy](COST_POLICY.md).
+Use Node 22 or 24, npm and Python 3.11+. The DOM suite uses jsdom only in development. No cloud account is required.
 
-## Project notes
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+python3 -m unittest discover -s companion
+```
 
-- [Roadmap](docs/ROADMAP.md) and [Codex instructions](AGENTS.md)
-- [Hinglish learning notebook](docs/LEARNING_NOTEBOOK.md)
-- [Test ledger](docs/TEST_LEDGER.md)
+For optional browser regression on a development machine, install Playwright in a virtual environment, run `python -m playwright install chromium`, start the local server and run `python tests/browser.py`.
 
-The current release covers the interactive lab. Voice tutoring, AI retrieval, user-owned keys and teacher analytics are planned.
+### Privacy and scope
+
+- No student accounts, real class records, owner API keys or paid services. Teacher demo works from two synthetic cohorts. Data stays in the browser profile, so use separate profiles on shared computers.
+- English practice questions have multilingual lesson explanations. Speech needs an installed local voice or recognition pack. If unavailable, type. The hosted private preview does not cache authenticated pages for offline use.
+- The [experimental desktop app](companion/README.md) is separate. Live cloud requests are disabled. No provider key belongs in the website.
+- Progress estimates are illustrative. A quiz score, a mastery estimate and a teacher check-in suggestion describe different things.
+
+### Engineering notes
+
+[Roadmap](docs/ROADMAP.md) · [Instructions](AGENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Cost policy](COST_POLICY.md) · [Learning notebook](docs/LEARNING_NOTEBOOK.md) · [Test ledger](docs/TEST_LEDGER.md) · [Release procedure](docs/DEPLOYMENT.md)
 
 Developed by Aman Kumar | IIT Delhi

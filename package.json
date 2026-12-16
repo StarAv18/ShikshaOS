@@ -1,0 +1,11 @@
+{
+  "name": "shikshaos-studio",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "test": "node test.cjs && node suite.cjs && node --test voice.test.cjs && node tests/ui.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}
