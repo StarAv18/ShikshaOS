@@ -39,3 +39,5 @@ Speech test mein 6 known synthetic English words aur fixed grammar the. Real mic
 
 ## Checked maths and revision
 User ke input ko eval nahi karna. Strict pattern se numbers nikalo. Monic quadratic mein D = b² − 4c hai. Example x² + 5x + 6 mein D = 1, isliye roots −2 aur −3 hain. Assessment pehle overdue, phir unattempted, phir upcoming topics choose karta hai. Score har submission par sirf ek baar save hota hai.
+## Eight labs
+Simulation tests mein extremes zaroor check karo. Refraction mein n₁ sin θ₁ / n₂ > 1 ho toh arcsin ka real value nahi hai. Is state par total internal reflection dikhao. Probability mein seed ko reset karne se same trials milte hain.

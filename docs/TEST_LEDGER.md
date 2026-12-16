@@ -27,3 +27,4 @@ Provider — mocked local/cloud routes, denial, redirect rejection, redaction, q
 ### Local integration
 Ollama 0.40.22 on CPU, qwen2.5:0.5b digest prefix a8b0c5157701. Three raw responses in 2.41, 0.81 and 2.07 s. Square and speed answers were right, pendulum wrong. The regression suite routes supported forms to deterministic calculations. English and Hindi eSpeak NG WAV synthesis passed. PocketSphinx recognised 6/6 synthetic single-word inputs from a six-word grammar. No microphone or cloud account was involved.
 Numeric patterns, 1,200 language/quiz cases and five-answer assessment persistence passed.
+Five additional labs — minimum, maximum, reset, invalid parameter and reference values checked with Node and DOM.

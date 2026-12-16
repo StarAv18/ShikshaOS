@@ -88,3 +88,16 @@ console.log("DOM integration passed with storage enabled and denied");
  assert.equal(JSON.parse(w.localStorage.getItem('records-v1')).length,5)
  w.close()
 }
+{
+ const w=mount('index.html'),d=w.document
+ w.location.hash='labs';w.onhashchange()
+ assert.equal(d.querySelectorAll('article').length,8)
+ for(let i=0;i<5;i++){
+ w.location.hash='experiment/'+i;w.onhashchange()
+ const param=d.querySelector('#var0')
+ param.value=param.min;param.oninput()
+ d.querySelector('#default-values').click()
+ assert.equal(param.value,param.defaultValue)
+ }
+ w.close()
+}

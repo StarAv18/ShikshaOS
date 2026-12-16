@@ -181,6 +181,7 @@ function labs() {
         "#flight",
       ],
       ["Pendulum", "How does length change the time per swing?", "#swing"],
+      ...experiments.map(([name,desc],i)=>[name,desc,'#experiment/'+i])
     ]
       .map(
         ([title, desc, url], j) =>
@@ -452,7 +453,7 @@ function render() {
   let [page, i] = location.hash.slice(1).split("/");
   if (
     ![
-      "test","learn",
+      "experiment","test","learn",
       "lesson",
       "labs",
       "practice",
@@ -464,8 +465,8 @@ function render() {
     ].includes(page)
   )
     page = "learn";
-  if (/^\d$/.test(i)) active = Number(i);
-  const section = ["flight", "swing"].includes(page)
+  if (page!=="experiment" && /^\d$/.test(i)) active = Number(i);
+  const section = ["flight", "swing","experiment"].includes(page)
     ? "labs"
     : page === "lesson"
       ? "learn"
@@ -478,7 +479,7 @@ function render() {
         : a.removeAttribute("aria-current"),
     );
   const screens = {
-    test: assessment, learn,
+    experiment:()=>experiment(/^[0-4]$/.test(i)?Number(i):0),test: assessment, learn,
     lesson,
     labs,
     practice,
