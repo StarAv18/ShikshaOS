@@ -12,3 +12,4 @@ Start a clean profile. Enter −1 when x = 2. The score should be 1 / 1. Select 
 Foundation — node test.cjs passed. Added a cross-width Playwright regression for storage denial.
 Keyword 6 /10
 Hybrid 10 /10
+Voice — simulated denial, silence, transcript, cancellation and fallback passed. Physical device pending.

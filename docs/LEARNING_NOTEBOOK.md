@@ -9,3 +9,5 @@ Storage block ho toh quiz band nahi hona chahiye. Score RAM mein rakho, persiste
 
 ## 2 • Retrieval
 “Jhula” mein “pendulum” word nahi hai. Phrase matching se relevant card milta hai. Prerequisite edge pendulum se free fall tak le jaata hai. Top-1 score = correct first cards / total queries. Tiny curated examples se unseen questions ka performance predict nahi kar sakte.
+## 3 • Voice
+Stop dabate hi turn number badhta hai. Purana callback late aaye toh ignore karo. Speech support missing ho toh typed input safe hai. Audio ko silently cloud pe nahi bhejte.
