@@ -51,3 +51,6 @@ Static hosted app ko user ke localhost se kabhi connect nahi karte. Python launc
 
 ## Offline mode
 Offline check ke liye network ko test harness mein reject kiya aur disk se actual HTML files load ki. Algebra ka back link pehle folder kholta tha. Ab index.html explicit hai. Private hosting se signed pages cache nahi karte. Notes browser memory mein hain aur search match ke saath original line number dikhate hain.
+
+## Windows vault test
+Real user key test credentials mein kabhi use mat karo. Isolated random entry, second process se compare, phir deletion verify karte hain. Memory mock se OS behaviour prove nahi hota. Windows run unavailable ho toh gate off hi rehna chahiye.

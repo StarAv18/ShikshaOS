@@ -23,3 +23,9 @@ The desktop tutor separately handles narrowly phrased squares, speed and fourfol
 ### Optional offline narration
 
 On Python 3.12 install `espeakng-loader==0.2.4` for WAV export and `pocketsphinx==5.0.4` for the synthetic English test. Run `python companion/check_audio.py`. This uses a six-word grammar and synthesized test clips. It does not establish microphone accuracy or Hindi transcription quality.
+
+### Local web launcher
+With the model already running, start `python companion/local_studio.py` and open http://127.0.0.1:8173. Use **Ask local model**. This separate mode serves the same studio and accepts only question text from its own temporary session. Do not expose it to a LAN. Only synthetic inputs should be used in demos. Test via `python companion/live_studio_check.py`. The optional Tk window is a separate interface and keeps personal provider features disabled.
+
+### Optional Windows check
+In a Windows test session with Python and the keyring package already installed, `companion/windows-check.cmd` runs the Python suite and a credential diagnostic. The diagnostic writes a random throwaway value under a unique test name, reads it in a new Python process and removes just that entry. No API key or cloud service is used. Exit code 2 means the OS backend was unavailable.

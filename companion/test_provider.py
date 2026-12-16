@@ -60,3 +60,24 @@ class FormulaRegression(unittest.TestCase):
         self.assertIsNone(solve('speed 6 km in 2 seconds'))
         self.assertIn('positive',solve('speed 6 m in 0 s'))
         self.assertIsNone(solve('-3^2'))
+
+class NativeStorage(unittest.TestCase):
+    def test_reopen_delete(self):
+        entries={}
+        class Store:
+            def set_password(self,a,b,c):
+                entries[(a,b)]=c
+            def get_password(self,a,b):
+                return entries.get((a,b))
+            def delete_password(self,a,b):
+                entries.pop((a,b))
+        v=p.Vault()
+        v.backend=Store()
+        v.set('ephemeral',True)
+        second=p.Vault()
+        second.backend=Store()
+        self.assertEqual(second.get(),'ephemeral')
+        second.clear()
+        self.assertIsNone(v.get())
+        with self.assertRaises(p.Unavailable):
+            v.set('bad\nheader',True)
