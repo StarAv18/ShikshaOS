@@ -5,6 +5,8 @@ AI Learning Infrastructure for Bharat
 
 Study ten original notes in English, Hinglish or Hindi, practise substitution and mechanics, and try eight interactive labs. Search uses sparse text vectors and a small phrase dictionary on the device. Results link to their source notes and prerequisite topics. A local Ollama option is available through a separate Python launcher. The hosted site uses no model API.
 
+Try `y = (x − 3)² − 1` in Learn and open the matching graph. After missing a question with prerequisites, see the 24-hour review schedule in Learn or Progress. Inspect sample answers in the teacher demo. Both classes are synthetic and separate from personal progress.
+
 ### Run
 
 The web runtime needs only the static files in `dist/`. Use a dedicated local port.

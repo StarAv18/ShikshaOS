@@ -157,3 +157,63 @@ experiments.forEach(([, , params], i) => {
   assert.throws(() => failed.restore("[[2,true,1]]", () => true));
   assert.equal(failed.export(), backup);
 }
+
+{
+  const { classroom } = require("./dist/progress");
+  for (const group of ["A", "B"]) {
+    const { rows, total, counts, weekly } = classroom(group, core.quiz);
+    assert.equal(total, 120);
+    assert.equal(weekly, group === "A" ? 6 : 7);
+    assert.equal(
+      counts.reduce((sum, r) => sum + r.evidence.length, 0),
+      total - rows.reduce((sum, r) => sum + r.right, 0),
+    );
+    for (const [j, row] of rows.entries()) {
+      assert.equal(row.right, cohort(group)[j].right);
+      assert.equal(new Set(row.attempts.map((a) => a.i)).size, 10);
+      for (const a of row.attempts) {
+        assert.equal(a.expected, core.quiz(a.i, a.n)[1]);
+        assert.equal(a.ok, a.entered === a.expected);
+      }
+    }
+    for (const c of counts)
+      for (const a of c.evidence) {
+        assert(a.label.startsWith(group + "-"));
+        assert.equal(a.i, c.i);
+        assert.notEqual(a.entered, a.expected);
+      }
+  }
+  assert.throws(() => classroom("C", core.quiz));
+  const t = Date.now() - 4 * 86400000;
+  const from = (rows) =>
+    tracker({ load: () => JSON.stringify(rows) }).reviews(core.prerequisites);
+  const one = [
+    [3, false, t],
+    [3, false, t + 5],
+    [2, true, t + 100],
+  ];
+  const first = from(one);
+  assert.equal(first.length, 2);
+  assert.equal(first[0].due, t + 86400000);
+  assert.deepEqual(first[0].topics, [3]);
+  const next = from([...one, [2, true, t + 86400000]]);
+  assert.deepEqual(
+    next.map((r) => r.i),
+    [1],
+  );
+  assert.deepEqual(
+    from([...one, [2, true, t + 86400000], [1, true, t + 86400001]]),
+    [],
+  );
+  assert.deepEqual(from([[0, false, t]]), []);
+  assert.deepEqual(
+    from([
+      [3, false, t],
+      [4, false, t + 1],
+    ]).find((r) => r.i === 1).topics,
+    [3, 4],
+  );
+  console.log(
+    "240 synthetic answers and prerequisite review scheduling passed",
+  );
+}

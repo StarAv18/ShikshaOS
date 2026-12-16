@@ -16,7 +16,16 @@ function harness(header) {
     match: async (r) => data.get(r.url),
     put: async (url, r) => data.set(url, r),
   };
-  const caches = { open: async () => cache, keys: async () => [] };
+  const deleted = [];
+  let current;
+  const caches = {
+    open: async (key) => {
+      current = key;
+      return cache;
+    },
+    keys: async () => ["other", "shiksha-pack-v1", current],
+    delete: async (key) => deleted.push(key),
+  };
   const fetch = async (url, opts) => {
     assert(online);
     assert.equal(opts.credentials, "omit");
@@ -43,12 +52,13 @@ function harness(header) {
     });
     return result;
   }
-  return { event, disconnect: () => (online = false) };
+  return { event, deleted, disconnect: () => (online = false) };
 }
 test("offline simulation covers every static asset and excludes dynamic requests", async () => {
-  const { event, disconnect } = harness("public");
+  const { event, deleted, disconnect } = harness("public");
   await event("install");
   await event("activate");
+  assert.deepEqual(deleted, ["shiksha-pack-v1"]);
   disconnect();
   for (const p of readdirSync("dist").filter((x) => x !== "sw.js")) {
     const r = await event("fetch", root + p);

@@ -16,3 +16,5 @@ Source evidence release rollback target is owner-only version 4, site source 2cf
 Desktop follow-up leaves version 5 unchanged. GitHub main after PR 5 is 29fc1f0d66fc6440fb619da2c4633dbf1671223d. To roll back, stop the local process and run the previous verified studio folder or previous source using the same port. Preserve local browser history. Do not mix internal files across builds. No unsigned installers or model weights are published.
 
 Native privacy changes leave all version 5 web assets unchanged. Roll back the local companion to main at 0a3465d3119c524687d316eda18aa647a4bebca5 if needed. Keep the cloud gate disabled. Do not persist or redistribute temporary TLS test material.
+
+Guided practice rollback target is private version 5, site source 37fcc4fed6d0f1ee8a421cdb870de4ec8b784515. GitHub main after PR 7 is 6c9b010d36353e50c5ecd16b3c540b94ad45d97e. Restore the complete previous version, close old tabs and reopen online to refresh the worker. Cache v7 replaces prior Shiksha packs on activation. Preserve attempt history. Use the offline download for disconnected use where private hosting disallows caching.
