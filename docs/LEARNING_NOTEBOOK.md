@@ -41,3 +41,7 @@ Speech test mein 6 known synthetic English words aur fixed grammar the. Real mic
 User ke input ko eval nahi karna. Strict pattern se numbers nikalo. Monic quadratic mein D = b² − 4c hai. Example x² + 5x + 6 mein D = 1, isliye roots −2 aur −3 hain. Assessment pehle overdue, phir unattempted, phir upcoming topics choose karta hai. Score har submission par sirf ek baar save hota hai.
 ## Eight labs
 Simulation tests mein extremes zaroor check karo. Refraction mein n₁ sin θ₁ / n₂ > 1 ho toh arcsin ka real value nahi hai. Is state par total internal reflection dikhao. Probability mein seed ko reset karne se same trials milte hain.
+
+## Teacher analytics • reproducible synthetic study
+Question — kisi learner ne 7 days mein wapas practice ki? Model ka target no return hai. Train 1,200 synthetic records, test 300 alag learners. Future wait time input banaoge toh leakage hoga. Sirf past gap aur score use kiya.
+Logistic formula p = 1 / (1 + exp(−z)). z = 0.659 + 0.172 × gap − 0.256 × score. Gap alone AUROC 0.640, plus score 0.703. Brier score 0.235 se 0.220 hua. Ye artificial generator ki behaviour hai. Real school impact ka claim nahi karna.

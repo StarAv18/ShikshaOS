@@ -378,7 +378,7 @@ function teacher() {
     weekly = rows.filter((r) => r.gap < 7).length,
     flag = rows.filter((r) => r.gap >= 7 || r.right <= 5);
   view.innerHTML =
-    '<small>Synthetic classroom · no student records</small><h1>Teacher demo</h1><div class="grid"><article><div class="between"><h2>Class ' +
+    '<small>Synthetic classroom · no student records</small><h1>Teacher demo</h1><p><a class="btn primary" href="#insights">Explore return rates and predictions →</a></p><div class="grid"><article><div class="between"><h2>Class ' +
     group +
     '</h2><button id="swap">Switch class</button></div><p>12 sample learners · ' +
     rows.reduce((sum, r) => sum + r.right, 0) +
@@ -458,7 +458,7 @@ function render() {
       "labs",
       "practice",
       "progress",
-      "class",
+      "insights","class",
       "settings",
       "flight",
       "swing",
@@ -484,7 +484,7 @@ function render() {
     labs,
     practice,
     progress,
-    class: teacher,
+    insights, class: teacher,
     settings,
     flight: () => lab("flight"),
     swing: () => lab("swing"),

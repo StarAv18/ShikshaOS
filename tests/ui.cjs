@@ -101,3 +101,13 @@ console.log("DOM integration passed with storage enabled and denied");
  }
  w.close()
 }
+{
+ const w=mount('index.html'),d=w.document
+ w.location.hash='insights';w.onhashchange()
+ assert.equal(d.querySelectorAll('tbody tr').length,4)
+ const before=parseInt(d.querySelector('#chance').textContent)
+ const gap=d.querySelector('#gap')
+ gap.value=12;gap.oninput()
+ assert(parseInt(d.querySelector('#chance').textContent)>before)
+ assert(!w.localStorage.getItem('records-v1'));w.close()
+}

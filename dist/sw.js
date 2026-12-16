@@ -5,7 +5,7 @@ const paths = [
   "algebra.html",
   "app.js",
   "math.js",
-  "studio.js","coach.js","experiments.js",
+  "studio.js","coach.js","experiments.js","benchmark.js","insights.js",
   "core.js",
   "progress.js",
   "voice.js",

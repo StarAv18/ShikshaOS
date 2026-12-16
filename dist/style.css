@@ -357,3 +357,5 @@ summary {
 .examples button:hover{background:#d6ebb4}
 .example li {overflow-wrap:anywhere}
 #test-value {width:160px}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:10px 5px;border-bottom:1px solid #dde5da}
