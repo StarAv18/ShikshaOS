@@ -1,4 +1,4 @@
-const name = "shiksha-pack-v3";
+const name = "shiksha-pack-v4";
 const paths = [
   "./",
   "index.html",
@@ -6,6 +6,12 @@ const paths = [
   "app.js",
   "math.js",
   "studio.js",
+  "coach.js",
+  "experiments.js",
+  "benchmark.js",
+  "insights.js",
+  "local.js",
+  "notes.js",
   "core.js",
   "progress.js",
   "voice.js",

@@ -45,22 +45,53 @@ function learn() {
     art +
     "<small>Interactive lab &nbsp; / &nbsp; Algebra</small><h2>Shape a parabola</h2><p>Move the turning point and predict where the curve will go.</p>" +
     button("algebra.html", "Open lab →") +
-    '</div><article><h2>Ask a question</h2><p class="muted">Search original lesson notes on this device. Try English, Hindi or Hinglish.</p><form class="row" id="ask"><input id="query" type="search" required maxlength="250" aria-label="Lesson question" placeholder="What is a turning point?"><button class="primary">Search</button><button type="button" id="talk">Speak</button><button type="button" id="stop">Stop</button></form><div id="notice" role="status" class="notice"></div><div id="results" aria-live="polite"></div></article><article><div class="between"><h3>Lesson practice</h3><span class="badge">' +
+    '</div><article><h2>Ask a question</h2><p class="muted">Search notes or solve a supported example, entirely on this device.</p><form class="row" id="ask"><input id="query" type="search" required maxlength="250" aria-label="Lesson question" placeholder="What is a turning point?"><button class="primary">Search</button><button type="button" id="talk">Speak</button><button type="button" id="stop">Stop</button></form><div class="row examples"><button>60 m in 5 s</button><button>x² + 5x + 6 = 0</button><button>pendulum 2 s × 4</button></div><div id="notice" role="status" class="notice"></div><div id="results" aria-live="polite"></div></article><article><div class="between"><h3>Lesson practice</h3><span class="badge">' +
     s.right +
     " / " +
     s.total +
     " correct</span></div>" +
     button("#practice/" + active, "Practise " + lessons[active][0]) +
+    ' <a class="btn" href="#test">Take a 5-question check</a>' +
     "</article></div>" +
     catalog() +
     "</div>";
   const q = el("query");
   q.value = lastQuery;
-  el("talk").onclick = () =>
+  localTutor(el("ask"), q);
+  notesPanel();
+  document.querySelectorAll(".examples button").forEach(
+    (b) =>
+      (b.onclick = () => {
+        q.value = b.textContent;
+        el("ask").requestSubmit();
+      }),
+  );
+  const startSpeech = () =>
     voice.listen(locale(), (text) => {
       q.value = text;
       q.focus();
     });
+  const talk = el("talk");
+  let pressedAt = 0;
+  talk.onpointerdown = (e) => {
+    if (e.isPrimary && e.button === 0) {
+      pressedAt = performance.now();
+      talk.setPointerCapture?.(e.pointerId);
+      startSpeech();
+    }
+  };
+  talk.onpointerup = () => {
+    if (pressedAt && performance.now() - pressedAt > 350) voice.finish();
+    pressedAt = 0;
+  };
+  talk.onpointercancel = () => {
+    voice.stop();
+    pressedAt = 0;
+  };
+  talk.onclick = (e) => {
+    if (!e || e.detail === 0) startSpeech();
+  };
+  talk.title = "Tap to speak, or hold and release to finish";
   el("stop").onclick = () => {
     voice.stop();
     el("notice").textContent = "Stopped.";
@@ -70,6 +101,16 @@ function learn() {
     voice.stop();
     el("notice").textContent = "";
     lastQuery = q.value.trim();
+    showNotes(lastQuery);
+    const calc = calculate(lastQuery);
+    if (calc) {
+      el("results").innerHTML =
+        '<div class="example"><small>Formula calculation · rounded to five decimals</small><ol>' +
+        calc.steps.map((x) => "<li>" + x + "</li>").join("") +
+        "</ol></div>" +
+        lessonLink(calc.i);
+      return;
+    }
     const matches = search(lastQuery),
       i = matches[0];
     el("results").innerHTML = matches.length
@@ -124,7 +165,12 @@ function path(i) {
 }
 function practice(i) {
   const s = db.summary(i),
-    [q, y, hint] = quiz(i, s.total);
+    [q, y, hint] = languageQuiz(
+      i,
+      s.total,
+      lang.selectedIndex,
+      quiz(i, s.total),
+    );
   view.innerHTML =
     "<small>Practice &nbsp; / &nbsp; " +
     lessons[i][0] +
@@ -155,7 +201,8 @@ function practice(i) {
     el("feedback").innerHTML =
       '<div class="example">' +
       (ok ? "Correct! " : "Try this approach. " + hint + " ") +
-      "Answer = " +
+      practiceSteps(i, s.total) +
+      " = " +
       y +
       '</div><button id="next" class="primary">Next question →</button>';
     el("next").onclick = () => {
@@ -166,7 +213,7 @@ function practice(i) {
 }
 function labs() {
   view.innerHTML =
-    '<small>Experiment library</small><h1>Interactive labs</h1><div class="stack">' +
+    '<small>Experiment library</small><h1>Interactive labs</h1><div class="lab-cards">' +
     [
       ["Quadratic curves", "Change the vertex and curvature.", "algebra.html"],
       [
@@ -175,10 +222,13 @@ function labs() {
         "#flight",
       ],
       ["Pendulum", "How does length change the time per swing?", "#swing"],
+      ...experiments.map(([name, desc], i) => [name, desc, "#experiment/" + i]),
     ]
       .map(
         ([title, desc, url], j) =>
-          "<article><small>Experiment 0" +
+          "<article>" +
+          thumbnail(j) +
+          "<small>Experiment 0" +
           (j + 1) +
           "</small><h2>" +
           title +
@@ -317,7 +367,7 @@ function progress() {
   const topics = lessons
     .map((l, i) => ({ ...db.summary(i), i }))
     .sort((a, b) => (a.due || Infinity) - (b.due || Infinity));
-  const first = topics[0];
+  const first = { i: studyOrder(db.summary)[0] };
   const graph = lessons
     .map(
       (l, i) =>
@@ -371,7 +421,7 @@ function teacher() {
     weekly = rows.filter((r) => r.gap < 7).length,
     flag = rows.filter((r) => r.gap >= 7 || r.right <= 5);
   view.innerHTML =
-    '<small>Synthetic classroom · no student records</small><h1>Teacher demo</h1><div class="grid"><article><div class="between"><h2>Class ' +
+    '<small>Synthetic classroom · no student records</small><h1>Teacher demo</h1><p><a class="btn primary" href="#insights">Explore return rates and predictions →</a></p><div class="grid"><article><div class="between"><h2>Class ' +
     group +
     '</h2><button id="swap">Switch class</button></div><p>12 sample learners · ' +
     rows.reduce((sum, r) => sum + r.right, 0) +
@@ -446,11 +496,14 @@ function render() {
   let [page, i] = location.hash.slice(1).split("/");
   if (
     ![
+      "experiment",
+      "test",
       "learn",
       "lesson",
       "labs",
       "practice",
       "progress",
+      "insights",
       "class",
       "settings",
       "flight",
@@ -458,12 +511,16 @@ function render() {
     ].includes(page)
   )
     page = "learn";
-  if (/^\d$/.test(i)) active = Number(i);
-  const section = ["flight", "swing"].includes(page)
+  if (page !== "experiment" && /^\d$/.test(i)) active = Number(i);
+  const section = ["flight", "swing", "experiment"].includes(page)
     ? "labs"
-    : page === "lesson"
-      ? "learn"
-      : page;
+    : page === "insights"
+      ? "class"
+      : page === "test"
+        ? "practice"
+        : page === "lesson"
+          ? "learn"
+          : page;
   document
     .querySelectorAll("nav a")
     .forEach((a) =>
@@ -472,11 +529,14 @@ function render() {
         : a.removeAttribute("aria-current"),
     );
   const screens = {
+    experiment: () => experiment(/^[0-4]$/.test(i) ? Number(i) : 0),
+    test: assessment,
     learn,
     lesson,
     labs,
     practice,
     progress,
+    insights,
     class: teacher,
     settings,
     flight: () => lab("flight"),
@@ -494,6 +554,7 @@ lang.onchange = () => {
 };
 render();
 if (
+  !document.querySelector('meta[name="local-session"]') &&
   "serviceWorker" in navigator &&
   ["localhost", "127.0.0.1"].includes(location.hostname)
 )

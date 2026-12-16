@@ -6,7 +6,9 @@ function speech(host, notice) {
     serial++;
     const previous = current;
     current = null;
-    previous?.abort();
+    try {
+      previous?.abort();
+    } catch {}
     synth?.cancel();
   }
   function read(text, locale) {
@@ -82,6 +84,18 @@ function speech(host, notice) {
         );
     }
   }
-  return { stop, read, listen };
+  function finish() {
+    if (!current) {
+      stop();
+      notice("Tap Speak to try again.");
+      return;
+    }
+    try {
+      current.stop();
+    } catch {
+      stop();
+    }
+  }
+  return { stop, read, listen, finish };
 }
 if (typeof module !== "undefined") module.exports = speech;

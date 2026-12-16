@@ -75,3 +75,66 @@ for (const denied of [false, true]) {
   a.close();
 }
 console.log("DOM integration passed with storage enabled and denied");
+{
+  const w = mount("index.html"),
+    d = w.document;
+  d.querySelector(".examples button").click();
+  assert.match(d.querySelector("#results").textContent, /12 m\/s/);
+  w.location.hash = "test";
+  w.onhashchange();
+  for (let i = 0; i < 5; i++) {
+    d.querySelector("#test-value").value = 0;
+    d.querySelector("#test-entry").requestSubmit();
+  }
+  assert.match(d.body.textContent, /Review your work/);
+  assert.equal(JSON.parse(w.localStorage.getItem("records-v1")).length, 5);
+  w.close();
+}
+{
+  const w = mount("index.html"),
+    d = w.document;
+  w.location.hash = "labs";
+  w.onhashchange();
+  assert.equal(d.querySelectorAll("article").length, 8);
+  for (let i = 0; i < 5; i++) {
+    w.location.hash = "experiment/" + i;
+    w.onhashchange();
+    const param = d.querySelector("#var0");
+    param.value = param.min;
+    param.oninput();
+    d.querySelector("#default-values").click();
+    assert.equal(param.value, param.defaultValue);
+  }
+  w.close();
+}
+{
+  const w = mount("index.html"),
+    d = w.document;
+  w.location.hash = "insights";
+  w.onhashchange();
+  assert.equal(d.querySelectorAll("tbody tr").length, 4);
+  const before = parseInt(d.querySelector("#chance").textContent);
+  const gap = d.querySelector("#gap");
+  gap.value = 12;
+  gap.oninput();
+  assert(parseInt(d.querySelector("#chance").textContent) > before);
+  assert(!w.localStorage.getItem("records-v1"));
+  w.close();
+}
+{
+  const w = mount("index.html");
+  const run = w.eval(
+    "(function(){" +
+      fs.readFileSync("dist/core.js", "utf8") +
+      "\n" +
+      fs.readFileSync("dist/notes.js", "utf8") +
+      "\nreturn {noteIndex,noteMatches}})()",
+  );
+  const index = run.noteIndex("first\nTest speed formula\nगति और त्वरण");
+  assert.equal(run.noteMatches(index, "speed")[0].line, 2);
+  assert.equal(run.noteMatches(index, "त्वरण")[0].line, 3);
+  assert.throws(() => run.noteIndex("x".repeat(250001)));
+  assert.equal(run.noteMatches(index, "voltage").length, 0);
+  assert.equal(w.document.querySelector("#follow"), null);
+  w.close();
+}

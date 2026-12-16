@@ -32,3 +32,26 @@ Browser mein key store nahi karni. Native Python window se local Ollama ko fixed
 **Demo.** Pehle jhula search karo. Moon gravity select karo, period compare karo. Practice mein ek answer do, progress dikhao. Last mein Teacher demo ka synthetic label aur check-in rule explain karo. Live speech tabhi dikhao jab device support verify ho.
 
 **Scale discussion.** Ten notes ka linear scan simple hai. Large corpus ke liye inverted index aur held-out retrieval evaluation use karenge. Hosted student sync se pehle tenant isolation, consent aur actual free limits verify karne honge.
+
+## Local model experiment • 16 December
+Qwen 0.5B CPU par run hua. Pehle 180 tokens mein answer cut gaya. Short prompt ke baad bhi 2 second pendulum ka period length quadruple karne par model ne 1 s bola. Sahi answer 2 × √4 = 4 s hai. Isliye narrow numeric patterns ko solver pe route kiya. Unsupported prompts pe draft label hai. Model ko raw score dene ka right nahi hai.
+Speech test mein 6 known synthetic English words aur fixed grammar the. Real microphone, accents aur noisy rooms ka result isse prove nahi hota.
+
+## Checked maths and revision
+User ke input ko eval nahi karna. Strict pattern se numbers nikalo. Monic quadratic mein D = b² − 4c hai. Example x² + 5x + 6 mein D = 1, isliye roots −2 aur −3 hain. Assessment pehle overdue, phir unattempted, phir upcoming topics choose karta hai. Score har submission par sirf ek baar save hota hai.
+## Eight labs
+Simulation tests mein extremes zaroor check karo. Refraction mein n₁ sin θ₁ / n₂ > 1 ho toh arcsin ka real value nahi hai. Is state par total internal reflection dikhao. Probability mein seed ko reset karne se same trials milte hain.
+
+## Teacher analytics • reproducible synthetic study
+Question — kisi learner ne 7 days mein wapas practice ki? Model ka target no return hai. Train 1,200 synthetic records, test 300 alag learners. Future wait time input banaoge toh leakage hoga. Sirf past gap aur score use kiya.
+Logistic formula p = 1 / (1 + exp(−z)). z = 0.659 + 0.172 × gap − 0.256 × score. Gap alone AUROC 0.640, plus score 0.703. Brier score 0.235 se 0.220 hua. Ye artificial generator ki behaviour hai. Real school impact ka claim nahi karna.
+
+## Local AI in the browser
+Static hosted app ko user ke localhost se kabhi connect nahi karte. Python launcher 127.0.0.1 par studio aur model route saath serve karta hai. Form mein local session marker tabhi milta hai. Origin, Host, same-session aur input size checks pass hone par Ollama call hota hai. Is token ka kisi provider account se relation nahi hai. Model error par fallback automatic nahi hai.
+
+## Offline mode
+Offline check ke liye network ko test harness mein reject kiya aur disk se actual HTML files load ki. Algebra ka back link pehle folder kholta tha. Ab index.html explicit hai. Private hosting se signed pages cache nahi karte. Notes browser memory mein hain aur search match ke saath original line number dikhate hain.
+
+## Windows vault test
+Real user key test credentials mein kabhi use mat karo. Isolated random entry, second process se compare, phir deletion verify karte hain. Memory mock se OS behaviour prove nahi hota. Windows run unavailable ho toh gate off hi rehna chahiye.
+Final guard — agar model length limit par stop kare toh incomplete answer ko final answer ki tarah display nahi karte. Backend unavailable status deta hai aur static notes accessible rehte hain.

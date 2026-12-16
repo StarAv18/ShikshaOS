@@ -8,4 +8,4 @@ progress.js reads records-v1 as ordered triples of topic index, correctness and 
 
 The service worker is enabled on dedicated localhost origins only. It fetches an allowlist of static files without credentials and rejects private or non-cacheable responses. Bump the cache version for any asset change. The private hosting endpoint remains online-only.
 
-The Tk desktop experiment has no browser bridge. Network destinations are fixed. See companion/README.md for release blockers.
+The Tk desktop experiment has no browser bridge. An independent loopback launcher injects an ephemeral session value into its own local page only. It serves an allowlist from dist and accepts a single question with no provider parameter. Its only model path is local. Browser note excerpts never enter this request automatically. Network destinations are fixed. See companion/README.md for release blockers.

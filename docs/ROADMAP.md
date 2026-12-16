@@ -11,3 +11,7 @@ Treat each day as a milestone. Keep unverified integrations disabled.
 7. **Release.** Run each enabled suite, verify the branch SHA, inspect the diff and deploy the tested revision only to a verified zero-cost target. Check the hosted lesson. If a regression appears, restore the last working deployment and revert the faulty change on a repair branch.
 
 Record the implementation, trade-offs and measured results for each milestone in the notebook and test ledger.
+
+## Current handoff
+
+Implemented and checked locally through all seven prototype milestones, with these exceptions. The private host still needs an authenticated browser walkthrough. The optional local model was tested on Linux CPU. Real device speech, Windows credential persistence, packaged native distribution, user-funded cloud BYOK and external learner validation remain gated. Do not enable a paid route to complete a demonstration.
