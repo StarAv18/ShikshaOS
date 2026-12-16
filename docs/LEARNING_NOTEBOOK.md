@@ -32,3 +32,7 @@ Browser mein key store nahi karni. Native Python window se local Ollama ko fixed
 **Demo.** Pehle jhula search karo. Moon gravity select karo, period compare karo. Practice mein ek answer do, progress dikhao. Last mein Teacher demo ka synthetic label aur check-in rule explain karo. Live speech tabhi dikhao jab device support verify ho.
 
 **Scale discussion.** Ten notes ka linear scan simple hai. Large corpus ke liye inverted index aur held-out retrieval evaluation use karenge. Hosted student sync se pehle tenant isolation, consent aur actual free limits verify karne honge.
+
+## Local model experiment • 16 December
+Qwen 0.5B CPU par run hua. Pehle 180 tokens mein answer cut gaya. Short prompt ke baad bhi 2 second pendulum ka period length quadruple karne par model ne 1 s bola. Sahi answer 2 × √4 = 4 s hai. Isliye narrow numeric patterns ko solver pe route kiya. Unsupported prompts pe draft label hai. Model ko raw score dene ka right nahi hai.
+Speech test mein 6 known synthetic English words aur fixed grammar the. Real microphone, accents aur noisy rooms ka result isse prove nahi hota.

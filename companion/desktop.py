@@ -1,9 +1,10 @@
 """Run with python companion/desktop.py. No HTTP listener or browser bridge."""
 import tkinter as tk
-from tkinter import ttk,simpledialog,messagebox
+from tkinter import ttk,simpledialog,messagebox,filedialog
 from threading import Thread
 from queue import Queue, Empty
-from provider import ask,Vault,CLOUD_VERIFIED,LOCAL_MODEL,CLOUD_MODEL
+from tutor import reply
+from provider import Vault,CLOUD_VERIFIED,LOCAL_MODEL,CLOUD_MODEL
 
 def main():
     root=tk.Tk()
@@ -66,7 +67,7 @@ def main():
         display('Waiting for '+target+' model…')
         def run():
             try:
-                jobs.put(ask(text,target,vault,approved=consent))
+                jobs.put(reply(text,target,vault,approved=consent))
             except Exception:
                 jobs.put('Unavailable. Check your selected model. No fallback attempted.')
         Thread(target=run,daemon=True).start()
@@ -79,6 +80,20 @@ def main():
         for b in controls.winfo_children():
             b.configure(state='normal')
     ttk.Button(controls,text='Ask',command=submit).pack(side='left')
+    def save_speech():
+        text=output.get('1.0','end').strip()
+        if not text:
+            return display('Ask a question first.')
+        filename=filedialog.asksaveasfilename(defaultextension='.wav',filetypes=[('Wave audio','*.wav')])
+        if filename:
+            try:
+                from audio import render
+                render(text,'hi' if any('ऀ'<=c<='ॿ' for c in text) else 'en-us',filename)
+            except Exception:
+                messagebox.showerror('Narration unavailable','Install the optional local speech package. No external service was called.')
+    from importlib.util import find_spec
+    if find_spec('espeakng_loader'):
+        ttk.Button(controls,text='Save narration',command=save_speech).pack(side='left')
     if CLOUD_VERIFIED:
         ttk.Button(controls,text='Connect personal account',command=connect).pack(side='left')
         ttk.Button(controls,text='Disconnect',command=disconnect).pack(side='left')

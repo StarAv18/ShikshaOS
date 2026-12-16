@@ -6,7 +6,7 @@ from decimal import Decimal
 
 # Release gate. No live BYOK until Windows integration and provider eligibility pass.
 CLOUD_VERIFIED = False
-LOCAL_MODEL = 'llama3.2:1b'
+LOCAL_MODEL = 'qwen2.5:0.5b'
 CLOUD_MODEL = 'gpt-4.1-mini'
 MAX_BYTES = 128_000
 
@@ -75,10 +75,10 @@ def ask(prompt, mode, vault, *, approved=False):
         raise Unavailable()
     headers={'Content-Type':'application/json'}
     try:
-        instruction = 'Explain the maths or physics question in the learner language with one example. '
+        instruction = 'Give the final answer first and one short justification in the question language. Maximum 40 words. No headings. Question — '
         if mode=='local':
             data=exchange(False,dict(model=LOCAL_MODEL,prompt=instruction+prompt,
-                        stream=False,options={'num_predict':320}), headers)
+                        stream=False,options={'num_predict':256,'temperature':0,'num_ctx':2048,'num_thread':3}), headers)
             result=data['response']
         else:
             if not CLOUD_VERIFIED or not approved:

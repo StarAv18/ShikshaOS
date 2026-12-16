@@ -23,3 +23,6 @@ Provider — mocked local/cloud routes, denial, redirect rejection, redaction, q
 - DOM checks exercise the website with storage both available and blocked, including quiz feedback, clear, language, class switching and simulations. These are simulated document checks.
 - Local browser preview covered jhula search, Hindi explanation, vertex practice, 84% illustrative mastery after one correct response, class switching, Earth and Moon gravity, play and reset.
 - Python mock tests cover provider exceptions and refusal paths. No live AI or audio hardware was used. Windows Credential Manager, Ollama, real microphone, screen reader, mobile device, offline restart and hosted sign-in require separate evidence.
+
+### Local integration
+Ollama 0.40.22 on CPU, qwen2.5:0.5b digest prefix a8b0c5157701. Three raw responses in 2.41, 0.81 and 2.07 s. Square and speed answers were right, pendulum wrong. The regression suite routes supported forms to deterministic calculations. English and Hindi eSpeak NG WAV synthesis passed. PocketSphinx recognised 6/6 synthetic single-word inputs from a six-word grammar. No microphone or cloud account was involved.

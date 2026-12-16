@@ -47,3 +47,16 @@ class Checks(unittest.TestCase):
             with self.assertRaises(p.Unavailable):
                 p.exchange(True,{}, {})
             client.assert_called_with('api.openai.com',timeout=30)
+
+class FormulaRegression(unittest.TestCase):
+    def test_regression(self):
+        from tutor import solve,reply
+        from check_local import examples
+        for q,expected in examples:
+            self.assertIn('= '+str(expected) if expected!=12 else '≈ 12',solve(q))
+        with patch('tutor.ask',side_effect=AssertionError):
+            self.assertIn('4 s',reply(examples[1][0],'local',None))
+        self.assertIsNone(solve('a pendulum period 2 s length quadruples and gravity doubles'))
+        self.assertIsNone(solve('speed 6 km in 2 seconds'))
+        self.assertIn('positive',solve('speed 6 m in 0 s'))
+        self.assertIsNone(solve('-3^2'))
