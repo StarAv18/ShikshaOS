@@ -83,3 +83,11 @@ Maan lo y = (x − 3)² + 2 hai aur x = 3. Galat answer diya toh normal next que
 Map mein har missed item ek baar aata hai. Correct retry par entry hat jaati hai. Dono attempts score mein rehte hain. Ek sahi, ek galat aur ek correct retry se 2/3 ≈ 67% accuracy hai. Mastery estimate alag hai. Retry ke turant baad sahi answer long-term learning prove nahi karta.
 
 **Interview** — Purana backup kaise chalega? Pehle har topic ka question seed uske previous attempts ka count tha. Usi rule se old rows migrate ki. Import mein saari rows validate hoti hain. Confirm ke baad storage write successful ho tabhi memory replace hoti hai. Blind merge se repeated imports ka score double ho sakta tha. Browser test mein pehle galat answer diya, phir same question solve karke reload par 2/3 verify kiya.
+
+### Voice se example tak
+
+Learner ne “speed” bola. Microphone se chaar seconds tak mono audio aata hai. 16,000 samples/s × 2 bytes × 4 s = 128,000 bytes. WAV ke liye format aur duration pehle check karte hain. Decoder ke paas sirf chhe English choices hain. Speed milne par question box mein “speed 60 m in 5 s” dikhta hai. Learner numbers edit karke Ask dabata hai tabhi answer nikalta hai.
+
+**Real bug** — Pehle audio check sahi words count karta tha lekin galat result par bhi successful exit de sakta tha. Ab ek bhi wrong word ya unsolvable example check fail karta hai. Silent clip decoder tak nahi jaati.
+
+**Interview** — Kya 6/6 ka matlab 100% speech accuracy hai? Nahi. Ye generated clips ka regression test hai. Accent, background noise aur unknown words ke liye alag evaluation chahiye. Isi liye transcript review zaroori hai.

@@ -50,3 +50,9 @@ node tests/portable.cjs ../portable/ShikshaOS/ShikshaOS
 On Windows append .exe to the last argument. Build on each target OS. Keep the whole output ShikshaOS folder together. The bundled executable runs the loopback studio with its own Python runtime. No model weights, signed installer or Tk credential UI are included. This is a local test build. Windows packaging still needs a passing Windows run.
 
 In the Tk tutor, use Escape or **Cancel request** to interrupt an active model connection. Pending connection establishment can take until the socket timeout. Cancellation discards late answers. It cannot retract work a provider has received. Browser cancellation remains display-only. Cloud UI remains hidden and the personal budget is unset.
+
+### Optional English voice examples in Tk
+
+Use Python 3.12 with the speech dependencies above and run `python companion/desktop.py`. **Open WAV** accepts mono 16-bit PCM, 8–48 kHz, up to four seconds and 2 MB. Try a single word from gravity, speed, square, motion, pendulum or velocity. A compatible 16 kHz microphone adds **Record topic** with a separate consent dialog. Only approve if you want to record. Escape cancels. No audio file is created by the microphone path. Review the suggested example and edit its numbers before pressing Ask. A constrained decoder can incorrectly map unrelated speech to one of these words. Hindi narration and browser speech remain separate.
+
+Run `python companion/check_audio.py` for synthetic clips, `python companion/check_desktop.py` on a test display for the Tk controls and `python companion/voice_input.py` for an optional device check. A live recording requires typing YES at the prompt. The portable web studio does not include these optional Tk dependencies.

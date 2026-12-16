@@ -11,3 +11,5 @@ The local solver, packaging test and disposable credential diagnostic use no pai
 The personal budget is unset. Tests use invented integer micro-USD rates per token. An in-process lock protects outstanding reservations only within one running app. Live pricing, an enforceable input bound, provider-side caps, eligibility, verified usage across restarts and devices, and Windows tests remain required before any personal route is enabled. Cancellation cannot guarantee a refund.
 
 Retry, backup validation and restore run in the browser. No cloud database, inference call, account creation or storage subscription is involved.
+
+Optional topic recognition runs locally with PocketSphinx. Synthetic verification uses local eSpeak. No hosted speech billing or cloud fallback is configured.

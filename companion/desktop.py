@@ -1,6 +1,7 @@
 """Run with python companion/desktop.py. No HTTP listener or browser bridge."""
 
 import tkinter as tk
+import wave
 from queue import Empty, Queue
 from threading import Thread
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -139,8 +140,20 @@ def main():
         nonlocal active
         try:
             result = jobs.get_nowait()
+            q.configure(state="normal")
             if not active.cancelled:
-                display(result)
+                if isinstance(result, tuple):
+                    word, question = result
+                    q.delete("1.0", "end")
+                    q.insert("1.0", question)
+                    q.focus_set()
+                    display(
+                        "Suggested topic • "
+                        + word
+                        + "\nCheck the example, edit it and press Ask. Nothing was submitted."
+                    )
+                else:
+                    display(result)
             active = None
             stop.configure(state="disabled")
         except Empty:
@@ -179,6 +192,78 @@ def main():
                 )
 
     from importlib.util import find_spec
+
+    def voice_example(mic):
+        nonlocal active
+        import audioop
+
+        from voice_input import capture, recognize, wav_pcm
+
+        if q.get("1.0", "end").strip() and not messagebox.askyesno(
+            "Voice example", "Replace your text if a topic is recognized?"
+        ):
+            return
+        prompt = "Say one English word • gravity, speed, square, motion, pendulum or velocity."
+        if mic:
+            if not messagebox.askokcancel(
+                "Record for four seconds",
+                prompt + " Audio stays in memory. Recording starts after OK.",
+            ):
+                return
+            filename = None
+        else:
+            filename = filedialog.askopenfilename(
+                title="One English topic • mono 16-bit WAV, up to four seconds",
+                filetypes=[("Wave audio", "*.wav")],
+            )
+            if not filename:
+                return
+        active = job = Cancellation()
+        for b in controls.winfo_children():
+            b.configure(state="disabled")
+        q.configure(state="disabled")
+        stop.configure(state="normal")
+        display(
+            "Listening for four seconds. " + prompt if mic else "Checking local WAV…"
+        )
+
+        def worker():
+            try:
+                pcm = capture(job) if mic else wav_pcm(filename)
+                job.check()
+                jobs.put(recognize(pcm))
+            except (
+                RuntimeError,
+                ValueError,
+                TypeError,
+                OSError,
+                ImportError,
+                wave.Error,
+                audioop.error,
+                EOFError,
+            ):
+                jobs.put(
+                    "No example loaded. Use one topic in a short mono 16-bit WAV or type instead."
+                )
+
+        Thread(target=worker, daemon=True).start()
+        root.after(100, poll)
+
+    if find_spec("pocketsphinx") and find_spec("audioop"):
+        from voice_input import available
+
+        ttk.Label(
+            panel,
+            text="English topics • gravity, speed, square, motion, pendulum, velocity",
+            wraplength=565,
+        ).pack(before=controls, anchor="w")
+        ttk.Button(
+            controls, text="Open WAV", command=lambda: voice_example(False)
+        ).pack(side="left")
+        if available():
+            ttk.Button(
+                controls, text="Record topic", command=lambda: voice_example(True)
+            ).pack(side="left")
 
     if find_spec("espeakng_loader"):
         ttk.Button(controls, text="Save narration", command=save_speech).pack(
