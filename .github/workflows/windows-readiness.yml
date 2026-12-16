@@ -1,7 +1,7 @@
 name: Windows readiness
 on:
   push:
-    branches: [feature/device-readiness, feature/revision-and-recovery]
+    branches: [feature/device-readiness, feature/revision-and-recovery, feature/companion-release]
     paths:
       - 'companion/**'
       - '.github/workflows/windows-readiness.yml'
@@ -32,3 +32,6 @@ jobs:
         run: |
           python -m pip install --no-cache-dir --disable-pip-version-check pyinstaller==6.22.3
           python companion/build_studio.py "$env:RUNNER_TEMP/shiksha-portable"
+
+      - name: Verify packaged native tutor in an isolated folder
+        run: python companion/build_desktop.py "$env:RUNNER_TEMP/shiksha-native" --window

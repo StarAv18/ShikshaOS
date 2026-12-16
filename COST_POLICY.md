@@ -15,3 +15,5 @@ Retry, backup validation and restore run in the browser. No cloud database, infe
 Optional topic recognition runs locally with PocketSphinx. Synthetic verification uses local eSpeak. No hosted speech billing or cloud fallback is configured.
 
 Both retrieval lists, graph checks and formula evaluation are local. SHA-256 checks use Node built-ins during testing. No online embedding service, paid model or external vector database is required.
+
+The portable tutor builds use a local Python environment, no hosted inference and no credential store. The Windows build downloads Python packaging tools only. No binary upload, paid signing, paid CI or remote GPU is configured. Windows checks stay on the public-only standard runner with the existing timeout.

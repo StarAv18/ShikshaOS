@@ -195,7 +195,6 @@ def main():
 
     def voice_example(mic):
         nonlocal active
-        import audioop
 
         from voice_input import capture, recognize, wav_pcm
 
@@ -239,7 +238,6 @@ def main():
                 OSError,
                 ImportError,
                 wave.Error,
-                audioop.error,
                 EOFError,
             ):
                 jobs.put(
@@ -249,7 +247,7 @@ def main():
         Thread(target=worker, daemon=True).start()
         root.after(100, poll)
 
-    if find_spec("pocketsphinx") and find_spec("audioop"):
+    if find_spec("pocketsphinx"):
         from voice_input import available
 
         ttk.Label(

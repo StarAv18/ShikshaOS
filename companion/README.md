@@ -10,7 +10,7 @@ This experiment sends a learner-selected question to that fixed loopback endpoin
 
 ## Cloud gate
 
-Personal provider code is dormant. Never enter a key in the web application. The Windows adapter uses the optional Python keyring Windows backend and otherwise allows session memory only. There is no packaged or signed native release. A saved credential is not automatically reused after startup.
+Personal provider code is dormant. Never enter a key in the web application. The Windows adapter uses the optional Python keyring Windows backend and otherwise allows session memory only. The portable Tk build excludes keyring. No signed installer has been released. A saved credential is not automatically reused after startup.
 
 Before any cloud release, verify the provider terms and intended age group, run Windows tests for save, restart, cancellation, deletion, crash redaction and revocation, validate estimated charges and cancellation with the approved provider, and review the native packaging. Keep cloud connections off without that evidence. Do not spend money to run tests. A user-owned provider receives any future authorised request and could charge that user.
 
@@ -49,10 +49,23 @@ node tests/portable.cjs ../portable/ShikshaOS/ShikshaOS
 
 On Windows append .exe to the last argument. Build on each target OS. Keep the whole output ShikshaOS folder together. The bundled executable runs the loopback studio with its own Python runtime. No model weights, signed installer or Tk credential UI are included. This is a local test build. Windows packaging still needs a passing Windows run.
 
-In the Tk tutor, use Escape or **Cancel request** to interrupt an active model connection. Pending connection establishment can take until the socket timeout. Cancellation discards late answers. It cannot retract work a provider has received. Browser cancellation remains display-only. Cloud UI remains hidden and the personal budget is unset.
+In the Tk tutor, use Escape or **Cancel request** to interrupt an active model connection. Pending connection establishment can take until the socket timeout. Cancellation discards late answers. It cannot retract work a provider has received. The local studio also closes the active model transport when the browser disconnects. A model engine may still finish work already received. Cloud UI remains hidden and the personal budget is unset.
 
 ### Optional English voice examples in Tk
 
 Use Python 3.12 with the speech dependencies above and run `python companion/desktop.py`. **Open WAV** accepts mono 16-bit PCM, 8–48 kHz, up to four seconds and 2 MB. Try a single word from gravity, speed, square, motion, pendulum or velocity. A compatible 16 kHz microphone adds **Record topic** with a separate consent dialog. Only approve if you want to record. Escape cancels. No audio file is created by the microphone path. Review the suggested example and edit its numbers before pressing Ask. A constrained decoder can incorrectly map unrelated speech to one of these words. Hindi narration and browser speech remain separate.
 
 Run `python companion/check_audio.py` for synthetic clips, `python companion/check_desktop.py` on a test display for the Tk controls and `python companion/voice_input.py` for an optional device check. A live recording requires typing YES at the prompt. The portable web studio does not include these optional Tk dependencies.
+
+### Portable Tk tutor
+
+This separate local executable has no HTTP listener. Use a Python 3.12 environment with Tk and PyInstaller 6.22.3 on the target operating system. Run from the checkout and choose fresh output directories outside the project.
+
+```sh
+python companion/build_desktop.py ../native-lite
+python companion/build_desktop.py ../native-voice --voice
+```
+
+The second command additionally requires espeakng-loader 0.2.4, pocketsphinx 5.0.4, sounddevice 0.5.6 and a working PortAudio installation. Linux needs the PortAudio runtime and development link during packaging. The builder starts the resulting executable with `--self-test` in an empty directory. Add `--window` on a test display to check visible Tk controls. Preserve the entire ShikshaTutor directory including symlinks. Use `ShikshaTutor --self-test` for offline checks or launch without arguments to open the tutor. Use `ShikshaTutor.exe` on Windows. A successful adapter import alone cannot confirm microphone input.
+
+On Windows with Git, Python 3.12 including Tk and a desktop session, `companion\windows-build.cmd` builds both the browser studio and the basic Tk tutor. It downloads PyInstaller into a temporary virtual environment and runs the Python suite and smoke checks. The command prints the two output paths. Move the folders before temporary cleanup. No key, model download or credential write is required. The separate opt-in `windows-check.cmd` exercises the disposable Windows vault diagnostic. Windows execution is still unverified. These are local test builds. Review all bundled dependency licences before redistribution.
