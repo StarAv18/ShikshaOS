@@ -48,3 +48,24 @@ test("voice fallback, denial, transcript, silence, interruption", async () => {
   await run();
   assert.match(msg, /unavailable/);
 });
+test("push-to-talk release finishes a live utterance", async () => {
+  let finished = false;
+  class Mic {
+    static async available() {
+      return "available";
+    }
+    constructor() {
+      this.processLocally = false;
+    }
+    start() {}
+    stop() {
+      finished = true;
+    }
+    abort() {}
+  }
+  const v = speech({ SpeechRecognition: Mic }, () => {});
+  await v.listen("en-IN", () => {});
+  v.finish();
+  assert(finished);
+  v.stop();
+});

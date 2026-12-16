@@ -53,29 +53,49 @@ assert.equal(blocked.summary().right, 1);
 assert.throws(() => cohort("C"));
 assert(cohort("B").every((x) => x.label.startsWith("B-")));
 assert.notEqual(core.quiz(3, 0)[1], core.quiz(3, 1)[1]);
-const coach=require('./dist/coach.js')
-assert.equal(coach.calculate('pendulum 2 s × 4').steps.at(-1),'4 s')
-assert.equal(coach.calculate('60 m in 5 s').steps.at(-1),'12 m/s')
-assert.equal(coach.calculate('square of -3').steps.at(-1),'9')
-assert.match(coach.calculate('x² + 5x + 6 = 0').steps.at(-1),/-2, -3/)
-assert.match(coach.calculate('x² + 1x + 6 = 0').steps.at(-1),/No real/)
-for(const q of ['2+2','speed 60 km in 1 s','<img>','-3²','pendulum 2 s × 4 high gravity'])assert.equal(coach.calculate(q),null)
-for(let i=0;i<10;i++)for(let n=0;n<40;n++)for(let k=0;k<3;k++){
- const english=core.quiz(i,n),result=coach.languageQuiz(i,n,k,english)
- assert.equal(result[1],english[1]);assert(result[0]&&result[2]&&coach.practiceSteps(i,n))
-}
-const {measures,experiments,diagram}=require('./dist/experiments')
-assert.deepEqual(measures(0,[6,3,2]),[2,4])
-assert.deepEqual(measures(1,[6,12]),[.5,3])
-assert.deepEqual(measures(2,[0,100]),[0,100,0])
-assert.deepEqual(measures(2,[100,100]),[100,0,100])
-assert.deepEqual(measures(3,[4,3,1]),[3,1])
-assert.equal(measures(4,[60,1.5,1])[0],null)
-near(measures(4,[30,1,1])[0],30)
-experiments.forEach(([, ,params],i)=>{
- for(const k of [1,2,3]){
- const values=params.map(p=>p[k])
- assert(!/undefined|NaN|Infinity/.test(diagram(i,values,measures(i,values),.7)))
- }
- assert.throws(()=>measures(i,params.map(()=>-1)))
-})
+const coach = require("./dist/coach.js");
+assert.equal(coach.calculate("pendulum 2 s × 4").steps.at(-1), "4 s");
+assert.equal(coach.calculate("60 m in 5 s").steps.at(-1), "12 m/s");
+assert.equal(coach.calculate("square of -3").steps.at(-1), "9");
+assert.match(coach.calculate("x² + 5x + 6 = 0").steps.at(-1), /-2, -3/);
+assert.match(coach.calculate("x² + 1x + 6 = 0").steps.at(-1), /No real/);
+for (const q of [
+  "2+2",
+  "speed 60 km in 1 s",
+  "<img>",
+  "-3²",
+  "pendulum 2 s × 4 high gravity",
+])
+  assert.equal(coach.calculate(q), null);
+for (let i = 0; i < 10; i++)
+  for (let n = 0; n < 40; n++)
+    for (let k = 0; k < 3; k++) {
+      const english = core.quiz(i, n),
+        result = coach.languageQuiz(i, n, k, english);
+      assert.equal(result[1], english[1]);
+      assert(result[0] && result[2] && coach.practiceSteps(i, n));
+    }
+const { measures, experiments, diagram } = require("./dist/experiments");
+assert.deepEqual(measures(0, [6, 3, 2]), [2, 4]);
+assert.deepEqual(measures(1, [6, 12]), [0.5, 3]);
+assert.deepEqual(measures(2, [0, 100]), [0, 100, 0]);
+assert.deepEqual(measures(2, [100, 100]), [100, 0, 100]);
+assert.deepEqual(measures(3, [4, 3, 1]), [3, 1]);
+assert.equal(measures(4, [60, 1.5, 1])[0], null);
+near(measures(4, [30, 1, 1])[0], 30);
+experiments.forEach(([, , params], i) => {
+  for (const k of [1, 2, 3]) {
+    const values = params.map((p) => p[k]);
+    assert(
+      !/undefined|NaN|Infinity/.test(
+        diagram(i, values, measures(i, values), 0.7),
+      ),
+    );
+  }
+  assert.throws(() =>
+    measures(
+      i,
+      params.map(() => -1),
+    ),
+  );
+});

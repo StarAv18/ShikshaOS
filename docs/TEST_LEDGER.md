@@ -33,3 +33,6 @@ Synthetic return benchmark — deterministic seed 3107, learner-disjoint train 1
 Live loopback integration — HTTP server plus CPU Ollama returned the checked four-second pendulum answer and a generated answer of six to two times three. Seven Python tests cover provider and boundary checks. No paid endpoints were used.
 Local responsive preview — 360 px home and teacher scenario, 768 px gallery and optics. Phone analytical panel and tablet optics panel had no horizontal overflow. Local file and worker simulations passed.
 Windows diagnostic added. Mock reopen, removal and bad input tests passed. OS check returned unavailable on Linux and does not unlock BYOK.
+
+Latest release supersedes earlier pending Ollama and narrow-layout entries. Tests on synthetic speech and responsive previews are distinct from hardware coverage. See BENCHMARKS.md for figures, BUG_DIARY.md for failure cases and ROADMAP.md for remaining gates.
+After release review — added truncation guard and hold-to-talk release regression. The Python suite now has nine tests.

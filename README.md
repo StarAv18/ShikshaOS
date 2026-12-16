@@ -3,7 +3,7 @@ AI Learning Infrastructure for Bharat
 
 ## Learning Studio • browser prototype
 
-Study ten original notes in English, Hinglish or Hindi, practise substitution and mechanics, and try three interactive labs. Search uses sparse text vectors and a small phrase dictionary on the device. Results link to their source notes and prerequisite topics. A general-purpose chatbot is outside this release.
+Study ten original notes in English, Hinglish or Hindi, practise substitution and mechanics, and try eight interactive labs. Search uses sparse text vectors and a small phrase dictionary on the device. Results link to their source notes and prerequisite topics. A local Ollama option is available through a separate Python launcher. The hosted site uses no model API.
 
 ### Run
 
@@ -14,6 +14,13 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 On Windows use `py` in place of `python3`. Open [localhost:8080](http://localhost:8080). Search for “jhula”, follow the pendulum note and change gravity. Switch to Practice, submit an answer and check Progress. The original [Algebra Lab](dist/algebra.html) has its own history.
+
+### Study modes
+
+- **Offline** — extract the files together, then open `dist/index.html`. A browser may limit saved progress for local files. The core lessons and labs need no internet. Search .txt or .md notes in memory and inspect the source lines.
+- **Quiz** — take a five-question check on the home page. It prioritises due topics, then unseen topics, then weaker upcoming ones. Leaving early keeps submitted answers.
+- **Local model** — with a local-only Ollama instance and qwen2.5:0.5b installed, run `python companion/local_studio.py` and open [the local studio](http://127.0.0.1:8173). No paid endpoint or remote fallback is enabled.
+- **Teacher demo** — compare synthetic classes and explore the fitted seven-day return model. Recreate the model with `python -m pip install -r ml/requirements.txt` in a virtual environment, then `python ml/experiment.py`. Results apply only to this synthetic experiment.
 
 ### Test
 
@@ -30,8 +37,8 @@ For optional browser regression on a development machine, install Playwright in 
 ### Privacy and scope
 
 - No student accounts, real class records, owner API keys or paid services. Teacher demo works from two synthetic cohorts. Data stays in the browser profile, so use separate profiles on shared computers.
-- English practice questions have multilingual lesson explanations. Speech needs an installed local voice or recognition pack. If unavailable, type. The hosted private preview does not cache authenticated pages for offline use.
-- The [experimental desktop app](companion/README.md) is separate. Live cloud requests are disabled. No provider key belongs in the website.
+- Practice questions and hints are available in English, Hinglish and Hindi. Speech needs an installed local voice or recognition pack. If unavailable, type. The hosted private preview does not cache authenticated pages for offline use.
+- The [local web launcher and native app](companion/README.md) run on your device. Live cloud requests are disabled. No provider key belongs in the website.
 - Progress estimates are illustrative. A quiz score, a mastery estimate and a teacher check-in suggestion describe different things.
 
 ### Engineering notes
@@ -39,3 +46,5 @@ For optional browser regression on a development machine, install Playwright in 
 [Roadmap](docs/ROADMAP.md) · [Instructions](AGENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Cost policy](COST_POLICY.md) · [Learning notebook](docs/LEARNING_NOTEBOOK.md) · [Test ledger](docs/TEST_LEDGER.md) · [Release procedure](docs/DEPLOYMENT.md)
 
 Developed by Aman Kumar | IIT Delhi
+
+[Demo walkthrough](docs/DEMO_SCRIPT.md) · [Interview questions](docs/INTERVIEW_QA.md) · [Results](docs/BENCHMARKS.md) · [Math](docs/AI_ML_MATH.md) · [Known issues](docs/BUG_DIARY.md) · [Storage](docs/DATABASE.md) · [Decisions](docs/DECISIONS.md)

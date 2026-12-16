@@ -54,3 +54,4 @@ Offline check ke liye network ko test harness mein reject kiya aur disk se actua
 
 ## Windows vault test
 Real user key test credentials mein kabhi use mat karo. Isolated random entry, second process se compare, phir deletion verify karte hain. Memory mock se OS behaviour prove nahi hota. Windows run unavailable ho toh gate off hi rehna chahiye.
+Final guard — agar model length limit par stop kare toh incomplete answer ko final answer ki tarah display nahi karte. Backend unavailable status deta hai aur static notes accessible rehte hain.

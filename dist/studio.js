@@ -50,27 +50,48 @@ function learn() {
     " / " +
     s.total +
     " correct</span></div>" +
-    button("#practice/" + active, "Practise " + lessons[active][0]) + ' <a class="btn" href="#test">Take a 5-question check</a>' +
+    button("#practice/" + active, "Practise " + lessons[active][0]) +
+    ' <a class="btn" href="#test">Take a 5-question check</a>' +
     "</article></div>" +
     catalog() +
     "</div>";
   const q = el("query");
   q.value = lastQuery;
-  localTutor(el('ask'),q);notesPanel();
-  document.querySelectorAll('.examples button').forEach(b=>b.onclick=()=>{q.value=b.textContent;el('ask').requestSubmit()})
-  el("talk").onclick = () =>
+  localTutor(el("ask"), q);
+  notesPanel();
+  document.querySelectorAll(".examples button").forEach(
+    (b) =>
+      (b.onclick = () => {
+        q.value = b.textContent;
+        el("ask").requestSubmit();
+      }),
+  );
+  const startSpeech = () =>
     voice.listen(locale(), (text) => {
       q.value = text;
       q.focus();
     });
-  const talk=el("talk")
-  let pressedAt=0
-  talk.onpointerdown=e=>{if(e.isPrimary && e.button===0){pressedAt=performance.now();talk.setPointerCapture?.(e.pointerId);talk.onclick()}}
-  talk.onpointerup=()=>{if(pressedAt && performance.now()-pressedAt>350)voice.finish();pressedAt=0}
-  talk.onpointercancel=()=>{voice.stop();pressedAt=0}
-  const startSpeech=talk.onclick
-  talk.onclick=e=>{if(!e||e.detail===0)startSpeech()}
-  talk.title="Tap to speak, or hold and release to finish"
+  const talk = el("talk");
+  let pressedAt = 0;
+  talk.onpointerdown = (e) => {
+    if (e.isPrimary && e.button === 0) {
+      pressedAt = performance.now();
+      talk.setPointerCapture?.(e.pointerId);
+      startSpeech();
+    }
+  };
+  talk.onpointerup = () => {
+    if (pressedAt && performance.now() - pressedAt > 350) voice.finish();
+    pressedAt = 0;
+  };
+  talk.onpointercancel = () => {
+    voice.stop();
+    pressedAt = 0;
+  };
+  talk.onclick = (e) => {
+    if (!e || e.detail === 0) startSpeech();
+  };
+  talk.title = "Tap to speak, or hold and release to finish";
   el("stop").onclick = () => {
     voice.stop();
     el("notice").textContent = "Stopped.";
@@ -80,10 +101,15 @@ function learn() {
     voice.stop();
     el("notice").textContent = "";
     lastQuery = q.value.trim();
-    showNotes(lastQuery);const calc=calculate(lastQuery)
-    if(calc){
-      el('results').innerHTML='<div class="example"><small>Formula calculation · rounded to five decimals</small><ol>'+calc.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'+lessonLink(calc.i)
-      return
+    showNotes(lastQuery);
+    const calc = calculate(lastQuery);
+    if (calc) {
+      el("results").innerHTML =
+        '<div class="example"><small>Formula calculation · rounded to five decimals</small><ol>' +
+        calc.steps.map((x) => "<li>" + x + "</li>").join("") +
+        "</ol></div>" +
+        lessonLink(calc.i);
+      return;
     }
     const matches = search(lastQuery),
       i = matches[0];
@@ -139,7 +165,12 @@ function path(i) {
 }
 function practice(i) {
   const s = db.summary(i),
-    [q, y, hint] = languageQuiz(i,s.total,lang.selectedIndex,quiz(i, s.total));
+    [q, y, hint] = languageQuiz(
+      i,
+      s.total,
+      lang.selectedIndex,
+      quiz(i, s.total),
+    );
   view.innerHTML =
     "<small>Practice &nbsp; / &nbsp; " +
     lessons[i][0] +
@@ -170,7 +201,8 @@ function practice(i) {
     el("feedback").innerHTML =
       '<div class="example">' +
       (ok ? "Correct! " : "Try this approach. " + hint + " ") +
-      practiceSteps(i,s.total)+" = " +
+      practiceSteps(i, s.total) +
+      " = " +
       y +
       '</div><button id="next" class="primary">Next question →</button>';
     el("next").onclick = () => {
@@ -190,11 +222,13 @@ function labs() {
         "#flight",
       ],
       ["Pendulum", "How does length change the time per swing?", "#swing"],
-      ...experiments.map(([name,desc],i)=>[name,desc,'#experiment/'+i])
+      ...experiments.map(([name, desc], i) => [name, desc, "#experiment/" + i]),
     ]
       .map(
         ([title, desc, url], j) =>
-          "<article>"+thumbnail(j)+"<small>Experiment 0" +
+          "<article>" +
+          thumbnail(j) +
+          "<small>Experiment 0" +
           (j + 1) +
           "</small><h2>" +
           title +
@@ -333,7 +367,7 @@ function progress() {
   const topics = lessons
     .map((l, i) => ({ ...db.summary(i), i }))
     .sort((a, b) => (a.due || Infinity) - (b.due || Infinity));
-  const first = {i:studyOrder(db.summary)[0]};
+  const first = { i: studyOrder(db.summary)[0] };
   const graph = lessons
     .map(
       (l, i) =>
@@ -462,24 +496,31 @@ function render() {
   let [page, i] = location.hash.slice(1).split("/");
   if (
     ![
-      "experiment","test","learn",
+      "experiment",
+      "test",
+      "learn",
       "lesson",
       "labs",
       "practice",
       "progress",
-      "insights","class",
+      "insights",
+      "class",
       "settings",
       "flight",
       "swing",
     ].includes(page)
   )
     page = "learn";
-  if (page!=="experiment" && /^\d$/.test(i)) active = Number(i);
-  const section = ["flight", "swing","experiment"].includes(page)
+  if (page !== "experiment" && /^\d$/.test(i)) active = Number(i);
+  const section = ["flight", "swing", "experiment"].includes(page)
     ? "labs"
-    : page === "insights" ? "class" : page === "test" ? "practice" : page === "lesson"
-      ? "learn"
-      : page;
+    : page === "insights"
+      ? "class"
+      : page === "test"
+        ? "practice"
+        : page === "lesson"
+          ? "learn"
+          : page;
   document
     .querySelectorAll("nav a")
     .forEach((a) =>
@@ -488,12 +529,15 @@ function render() {
         : a.removeAttribute("aria-current"),
     );
   const screens = {
-    experiment:()=>experiment(/^[0-4]$/.test(i)?Number(i):0),test: assessment, learn,
+    experiment: () => experiment(/^[0-4]$/.test(i) ? Number(i) : 0),
+    test: assessment,
+    learn,
     lesson,
     labs,
     practice,
     progress,
-    insights, class: teacher,
+    insights,
+    class: teacher,
     settings,
     flight: () => lab("flight"),
     swing: () => lab("swing"),
@@ -510,7 +554,8 @@ lang.onchange = () => {
 };
 render();
 if (
-  !document.querySelector('meta[name="local-session"]') && "serviceWorker" in navigator &&
+  !document.querySelector('meta[name="local-session"]') &&
+  "serviceWorker" in navigator &&
   ["localhost", "127.0.0.1"].includes(location.hostname)
 )
   navigator.serviceWorker
