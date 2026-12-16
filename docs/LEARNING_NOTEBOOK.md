@@ -3,3 +3,6 @@ Formula y = a(x-h)^2 + k. Jab x = h hota hai, square zero ho jaata hai. Isliye v
 Why skip a=0? Graph horizontal line ban jaayega. Slider sign cross kare toh +1 se -1 directly jaata hai.
 Graph SVG quadratic Bezier se draw hota hai. Formula aur answer ka source math.js hai. test.cjs expanded formula se 2646 cases compare karta hai.
 Interview question — accuracy aur mastery same hain? Nahi. Accuracy sahi attempts ka fraction hai. Mastery ke liye unseen questions aur time ke saath performance ka evidence chahiye.
+
+## 1 • Baseline
+Storage block ho toh quiz band nahi hona chahiye. Score RAM mein rakho, persistence ko optional banao. Browser regression test teen widths pe keyboard se solve karta hai. Test likhna aur run karna alag evidence hai.
