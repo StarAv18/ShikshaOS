@@ -6,3 +6,6 @@ Interview question — accuracy aur mastery same hain? Nahi. Accuracy sahi attem
 
 ## 1 • Baseline
 Storage block ho toh quiz band nahi hona chahiye. Score RAM mein rakho, persistence ko optional banao. Browser regression test teen widths pe keyboard se solve karta hai. Test likhna aur run karna alag evidence hai.
+
+## 2 • Retrieval
+“Jhula” mein “pendulum” word nahi hai. Phrase matching se relevant card milta hai. Prerequisite edge pendulum se free fall tak le jaata hai. Top-1 score = correct first cards / total queries. Tiny curated examples se unseen questions ka performance predict nahi kar sakte.

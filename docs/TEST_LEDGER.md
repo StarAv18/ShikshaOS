@@ -10,3 +10,5 @@
 
 Start a clean profile. Enter −1 when x = 2. The score should be 1 / 1. Select the next question and enter 7 when x = 3. The worked result should be 0 and the score 1 / 2. Reload, check the counters, then clear history and verify 0 / 0.
 Foundation — node test.cjs passed. Added a cross-width Playwright regression for storage denial.
+Keyword 6 /10
+Hybrid 10 /10
