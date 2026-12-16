@@ -2,11 +2,15 @@
 
 import re
 
+from formulas import worked
 from provider import ask
 
 
 def solve(question):
-    q = " ".join(question.lower().split()).strip(" ?.").replace("−", "-")
+    q = " ".join(question.lower().split()).strip(" ?.।").replace("−", "-")
+    answer = worked(q)
+    if answer:
+        return answer
     num = r"(\d{1,5}(?:\.\d{1,3})?)"
     match = re.fullmatch(
         r"(?:compute |what is )?(-?\d{1,5})(?: squared|²|\^2)(?:\. give just the result)?",

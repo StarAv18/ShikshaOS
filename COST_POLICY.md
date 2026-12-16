@@ -5,3 +5,5 @@ The web application has no inference endpoint, developer keys, hosted database, 
 All additional metered services are off. Require documented provider-enforced free-only caps, dated account verification and an atomic quota reservation before enabling shared cloud access. Warn at 75%, deny at 90% including pending work, and deny on unknown usage. The helper tests the arithmetic only. No cloud allowance has been enabled.
 
 Native local inference requires the user's existing Ollama process and installed local model. Personal BYOK remains off. Never route failures to a paid model. Verify provider terms, consent, cost disclosure and Windows storage before release. No live paid requests in CI or testing.
+
+The local solver, packaging test and disposable credential diagnostic use no paid model or real credential. Windows readiness is restricted to the public StarAv18/ShikshaOS repository on the standard windows-2022 runner, with a read-only token, eight-minute timeout and no artifact upload. Do not switch to paid runners. A missing run is unverified.

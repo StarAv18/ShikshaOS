@@ -26,3 +26,7 @@ jobs:
         run: python -m unittest discover -s companion
       - name: Verify disposable credential across two processes
         run: python companion/check_windows.py
+      - name: Build and smoke test local studio without publishing binaries
+        run: |
+          python -m pip install --no-cache-dir --disable-pip-version-check pyinstaller==6.22.3
+          python companion/build_studio.py "$env:RUNNER_TEMP/shiksha-portable"

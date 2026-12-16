@@ -4,3 +4,5 @@
 2. Compare the deployed dist directory against the reviewed GitHub revision byte for byte. Publish static files only to the existing private host. Preserve audience, project identity and billing settings. Do not upload tests, secrets, desktop sources or dependency directories as public web assets.
 3. Open the authorised site. Search for jhula, open the source, switch language, answer a practice question, inspect progress and change a lab parameter. Test with synthetic input. Report a login wall separately from a functional failure.
 4. If a regression breaks learning, restore the last verified hosting version. The initial Algebra Lab source revision was ffd93401315b47d3848e19f4998f62c73190ea82. Revert the offending source change on a repair branch, rerun checks and compare assets. Do not rewrite main or clear student history.
+
+The local studio changes do not change dist. No hosted redeploy is needed. For a local regression stop the launcher, return to the previous verified executable or run the PR 3 source at 4f4a04574b2f7db02f038269e7f05e1581c38186 using the same port and browser profile. Preserve browser data.

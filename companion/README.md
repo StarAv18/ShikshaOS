@@ -29,3 +29,22 @@ With the model already running, start `python companion/local_studio.py` and ope
 
 ### Optional Windows check
 In a Windows test session with Python and the keyring package already installed, `companion/windows-check.cmd` runs the Python suite and a credential diagnostic. The diagnostic writes a random throwaway value under a unique test name, reads it in a new Python process and removes just that entry. No API key or cloud service is used. Exit code 2 means the OS backend was unavailable.
+
+### Portable local studio
+
+The default launcher opens a browser. Use `--no-browser` for a terminal session. Keep port 8173 for the same browser storage. A different port starts a separate browser origin. Close the server with Ctrl+C.
+
+**Solve offline** accepts only known templates. Try `त्वरण -2 m/s से 4 m/s 3 s में` or `factor x² + 5x + 6`. A non-match prompts you to edit an example. This action never tries a model. **Ask local model** is separate. In the Tk tutor type `examples` or `मदद` to see supported patterns.
+
+From a clean Git checkout with Python 3.12, Node 22+ and Git, choose an unused output directory outside the repository.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+python -m unittest discover -s companion
+python -m pip install pyinstaller==6.22.3
+python companion/build_studio.py ../portable
+node tests/portable.cjs ../portable/ShikshaOS/ShikshaOS
+```
+
+On Windows append .exe to the last argument. Build on each target OS. Keep the whole output ShikshaOS folder together. The bundled executable runs the loopback studio with its own Python runtime. No model weights, signed installer or Tk credential UI are included. This is a local test build. Windows packaging still needs a passing Windows run.

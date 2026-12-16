@@ -1,15 +1,20 @@
 """Dedicated local-only studio. No account, public bind, external model or payment path."""
 
+import argparse
+import html
 import json
 import mimetypes
 import secrets
+import sys
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import BoundedSemaphore
 
-from tutor import reply
+from formulas import EXAMPLES
+from tutor import reply, solve
 
-ROOT = Path(__file__).resolve().parents[1] / "dist"
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "dist"
 BUSY = BoundedSemaphore(1)
 
 
@@ -39,10 +44,23 @@ class LocalStudio(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid():
             return self.send(403)
+        if self.path == "/examples.js":
+            return self.send(
+                200,
+                Path(__file__).with_name("examples.js").read_bytes(),
+                "text/javascript",
+            )
         if self.path in ("/", "/index.html"):
             page = (
                 (ROOT / "index.html")
-                .read_text()
+                .read_text(encoding="utf-8")
+                .replace("</body>", '<script src="examples.js"></script></body>')
+                .replace(
+                    "</head>",
+                    '<meta name="patterns" content="'
+                    + html.escape(json.dumps(EXAMPLES))
+                    + '"></head>',
+                )
                 .replace(
                     "</head>",
                     '<meta name="local-session" content="'
@@ -61,13 +79,17 @@ class LocalStudio(BaseHTTPRequestHandler):
         self.send(
             200,
             assets[self.path].read_bytes(),
-            mimetypes.guess_type(self.path)[0] or "application/octet-stream",
+            (
+                "text/javascript"
+                if self.path.endswith(".js")
+                else mimetypes.guess_type(self.path)[0] or "application/octet-stream"
+            ),
         )
 
     def do_POST(self):
         if (
             not self.valid()
-            or self.path != "/ask"
+            or self.path not in ("/ask", "/solve")
             or self.headers.get("Origin") != "http://" + self.server.authority
             or self.headers.get("Content-Type") != "application/json"
             or not secrets.compare_digest(
@@ -76,7 +98,7 @@ class LocalStudio(BaseHTTPRequestHandler):
             )
         ):
             return self.send(403)
-        if not BUSY.acquire(blocking=False):
+        if self.path == "/ask" and not BUSY.acquire(blocking=False):
             return self.send(429)
         try:
             try:
@@ -92,12 +114,15 @@ class LocalStudio(BaseHTTPRequestHandler):
             except (ValueError, RecursionError):
                 return self.send(400)
             try:
-                result = reply(text, "local", None)
+                result = (
+                    solve(text) if self.path == "/solve" else reply(text, "local", None)
+                )
             except (RuntimeError, OSError, ValueError):
                 return self.send(503)
             self.send(200, json.dumps({"answer": result}).encode(), "application/json")
         finally:
-            BUSY.release()
+            if self.path == "/ask":
+                BUSY.release()
 
 
 def server(port=8173):
@@ -108,12 +133,22 @@ def server(port=8173):
 
 
 if __name__ == "__main__":
-    with server() as studio:
-        print(
-            "Open http://"
-            + studio.authority
-            + " in this device browser. Ctrl+C stops the server."
+    parser = argparse.ArgumentParser(description="ShikshaOS local studio")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--port", type=int, default=8173)
+    options = parser.parse_args()
+    try:
+        studio = server(options.port)
+    except (OverflowError, OSError):
+        parser.error(
+            "Cannot bind the local port. Try --port 8174 for a separate workspace."
         )
+    with studio:
+        address = "http://" + studio.authority
+        print(address, flush=True)
+        print("Press Ctrl+C to stop. Developed by Aman Kumar | IIT Delhi")
+        if not options.no_browser:
+            webbrowser.open(address)
         try:
             studio.serve_forever()
         except KeyboardInterrupt:

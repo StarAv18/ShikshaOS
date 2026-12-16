@@ -55,3 +55,15 @@ Offline check ke liye network ko test harness mein reject kiya aur disk se actua
 ## Windows vault test
 Real user key test credentials mein kabhi use mat karo. Isolated random entry, second process se compare, phir deletion verify karte hain. Memory mock se OS behaviour prove nahi hota. Windows run unavailable ho toh gate off hi rehna chahiye.
 Final guard — agar model length limit par stop kare toh incomplete answer ko final answer ki tarah display nahi karte. Backend unavailable status deta hai aur static notes accessible rehte hain.
+
+### Portable studio aur offline examples
+
+**Idea** — Agar learner speed ka question poochta hai toh model download karwana zaroori nahi. Pehle exact pattern aur units check karo. Solve offline ka alag endpoint hai. Match nahi hua toh example ko edit karne ka prompt milta hai. Model ko request nahi jaati.
+
+**Math** — Average acceleration a = (v − u) / t. Agar u = 14 m/s, v = 2 m/s aur t = 3 s, toh (2 − 14) / 3 = −4 m/s². Minus sign velocity ki direction mein change dikhata hai. Zero time pe division rok dete hain.
+
+**Implementation** — Fixed patterns input ko numbers mein convert karte hain. Arbitrary expression execute nahi hota. LLM zyada phrasings samajh sakta hai, lekin exact arithmetic ke liye formulas repeatable hain. UI mein question edit karte hi sequence number badhta hai taaki purana answer nayi query par na dikhe.
+
+**Debugging** — jsdom aur Node fetch ke AbortSignal alag the. HTTP test mein same AbortController use karne se request server tak pahunchi. Packaged app ko empty folder se chala ke check kiya ki assets actual bundle se load ho rahe hain.
+
+**Interview** — Model busy hai toh practice kaise chalegi? Sirf /ask inference slot leta hai. /solve bounded calculation directly karta hai. Dono paths same session checks lagate hain. Linux pass se Windows Credential Manager ka proof nahi milta.

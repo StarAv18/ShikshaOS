@@ -48,3 +48,7 @@ For optional browser regression on a development machine, install Playwright in 
 Developed by Aman Kumar | IIT Delhi
 
 [Demo walkthrough](docs/DEMO_SCRIPT.md) · [Interview questions](docs/INTERVIEW_QA.md) · [Results](docs/BENCHMARKS.md) · [Math](docs/AI_ML_MATH.md) · [Known issues](docs/BUG_DIARY.md) · [Storage](docs/DATABASE.md) · [Decisions](docs/DECISIONS.md)
+
+### Offline worked examples
+
+Use Python 3.12 and run `python companion/local_studio.py`. Pick one of ten examples, edit the numbers and choose **Solve offline**. This works without Ollama, an API key or internet access. The separate **Ask local model** option can use a local Ollama installation. The private hosted site is unchanged. See [portable build instructions](companion/README.md). The npm test suite now also requires Python on PATH.
