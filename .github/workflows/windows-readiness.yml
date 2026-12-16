@@ -1,0 +1,28 @@
+name: Windows readiness
+on:
+  push:
+    branches: [feature/device-readiness]
+    paths:
+      - 'companion/**'
+      - '.github/workflows/windows-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'StarAv18/ShikshaOS' && github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Windows credential adapter
+        run: python -m pip install --no-cache-dir --disable-pip-version-check keyring==25.6.0
+      - name: Test local routing and safety checks
+        run: python -m unittest discover -s companion
+      - name: Verify disposable credential across two processes
+        run: python companion/check_windows.py
