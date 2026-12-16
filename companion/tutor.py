@@ -48,11 +48,11 @@ def solve(question):
     return None
 
 
-def reply(text, target, vault, approved=False):
+def reply(text, target, vault, approved=False, cancel=None, quote=None):
     if target == "local":
         result = solve(text)
         if result:
             return "Formula check\n" + result
     return "Generated draft • verify with the lesson notes\n" + ask(
-        text, target, vault, approved=approved
+        text, target, vault, approved=approved, cancel=cancel, quote=quote
     )

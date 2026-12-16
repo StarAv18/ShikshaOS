@@ -38,3 +38,5 @@ Latest release supersedes earlier pending Ollama and narrow-layout entries. Test
 After release review — added truncation guard and hold-to-talk release regression. The Python suite now has nine tests.
 
 Device follow-up — 13 Python tests including formula bounds, Hindi input, session rejection and solving while inference is busy. A jsdom client uses real loopback HTTP to exercise all ten picker options. Linux PyInstaller smoke test runs outside the checkout, compares assets, rejects a missing session, checks Hindi arithmetic and verifies the service worker is unavailable. Synthetic audio repeated at 6/6 English commands plus Hindi synthesis. Recomputed synthetic benchmark matched the checked-in values. No live cloud, Windows, microphone or authenticated hosted walkthrough result in this pass.
+
+Native follow-up — 18 Python tests total. Added real loopback socket cancellation, pre-cancellation, missing-budget rejection, stale warning rejection, simultaneous reservations across eight threads, synthetic token settlement and unknown usage lockout. Pricing and personal responses were fixtures only. Tk window interaction remains unverified.

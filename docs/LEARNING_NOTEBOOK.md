@@ -67,3 +67,11 @@ Final guard — agar model length limit par stop kare toh incomplete answer ko f
 **Debugging** — jsdom aur Node fetch ke AbortSignal alag the. HTTP test mein same AbortController use karne se request server tak pahunchi. Packaged app ko empty folder se chala ke check kiya ki assets actual bundle se load ho rahe hain.
 
 **Interview** — Model busy hai toh practice kaise chalegi? Sirf /ask inference slot leta hai. /solve bounded calculation directly karta hai. Dono paths same session checks lagate hain. Linux pass se Windows Credential Manager ka proof nahi milta.
+
+### Budget race aur cancellation
+
+Socho limit 1000 units hai. Do requests 500 each ki hain. Agar dono pehle balance padhein aur baad mein debit karein, dono pass ho sakti hain. Isliye lock ke andar used + pending + maximum ko check karte hain aur wahi reservation likhte hain. 75% par warning, 90% par stop. Aath workers wale test mein sirf ek reservation mili.
+
+Test rates par 50 input × 2 + 7 output × 3 = 121 micro-USD. Ye example rates hain. Real provider ki rates aur account usage verify nahi hui. Timeout pe zero charge assume karna galat hai. Usage unknown ho toh next request block hoti hai.
+
+**Interview** — Cancel aur refund alag kyun hain? Socket close karne se app wait karna chhodti hai. Server tak kaam pahunch gaya ho toh execution ho sakta hai. Isliye cancel ke baad bhi missing usage ko unknown rakhte hain. Process lock doosre device ya restart ko cover nahi karta.

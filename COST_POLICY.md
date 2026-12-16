@@ -2,8 +2,10 @@
 
 The web application has no inference endpoint, developer keys, hosted database, paid runner or billing SDK. The existing private static host is retained. No separate paid infrastructure or automatic upgrades are authorised. Monitor platform availability separately. Hosting availability is not guaranteed.
 
-All additional metered services are off. Require documented provider-enforced free-only caps, dated account verification and an atomic quota reservation before enabling shared cloud access. Warn at 75%, deny at 90% including pending work, and deny on unknown usage. The helper tests the arithmetic only. No cloud allowance has been enabled.
+All additional metered services are off. Require documented provider-enforced free-only caps, dated account verification and an atomic quota reservation before enabling shared cloud access. Warn at 75%, deny at 90% including pending work, and deny on unknown usage. The shared cloud path remains disabled. No cloud allowance has been enabled.
 
 Native local inference requires the user's existing Ollama process and installed local model. Personal BYOK remains off. Never route failures to a paid model. Verify provider terms, consent, cost disclosure and Windows storage before release. No live paid requests in CI or testing.
 
 The local solver, packaging test and disposable credential diagnostic use no paid model or real credential. Windows readiness is restricted to the public StarAv18/ShikshaOS repository on the standard windows-2022 runner, with a read-only token, eight-minute timeout and no artifact upload. Do not switch to paid runners. A missing run is unverified.
+
+The personal budget is unset. Tests use invented integer micro-USD rates per token. An in-process lock protects outstanding reservations only within one running app. Live pricing, an enforceable input bound, provider-side caps, eligibility, verified usage across restarts and devices, and Windows tests remain required before any personal route is enabled. Cancellation cannot guarantee a refund.

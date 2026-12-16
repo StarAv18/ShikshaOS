@@ -12,7 +12,7 @@ This experiment sends a learner-selected question to that fixed loopback endpoin
 
 Personal provider code is dormant. Never enter a key in the web application. The Windows adapter uses the optional Python keyring Windows backend and otherwise allows session memory only. There is no packaged or signed native release. A saved credential is not automatically reused after startup.
 
-Before any cloud release, verify the provider terms and intended age group, run Windows tests for save, restart, cancellation, deletion, crash redaction and revocation, add cost estimates and in-flight cancellation, and review the native packaging. Keep cloud connections off without that evidence. Do not spend money to run tests. A user-owned provider receives any future authorised request and could charge that user.
+Before any cloud release, verify the provider terms and intended age group, run Windows tests for save, restart, cancellation, deletion, crash redaction and revocation, validate estimated charges and cancellation with the approved provider, and review the native packaging. Keep cloud connections off without that evidence. Do not spend money to run tests. A user-owned provider receives any future authorised request and could charge that user.
 
 ### Reproduce the CPU test
 
@@ -48,3 +48,5 @@ node tests/portable.cjs ../portable/ShikshaOS/ShikshaOS
 ```
 
 On Windows append .exe to the last argument. Build on each target OS. Keep the whole output ShikshaOS folder together. The bundled executable runs the loopback studio with its own Python runtime. No model weights, signed installer or Tk credential UI are included. This is a local test build. Windows packaging still needs a passing Windows run.
+
+In the Tk tutor, use Escape or **Cancel request** to interrupt an active model connection. Pending connection establishment can take until the socket timeout. Cancellation discards late answers. It cannot retract work a provider has received. Browser cancellation remains display-only. Cloud UI remains hidden and the personal budget is unset.

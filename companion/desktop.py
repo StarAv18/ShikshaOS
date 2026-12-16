@@ -5,7 +5,14 @@ from queue import Empty, Queue
 from threading import Thread
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from provider import CLOUD_MODEL, CLOUD_VERIFIED, LOCAL_MODEL, Vault
+from provider import (
+    CLOUD_MODEL,
+    CLOUD_VERIFIED,
+    LOCAL_MODEL,
+    PERSONAL_BUDGET,
+    Cancellation,
+    Vault,
+)
 from tutor import reply
 
 
@@ -71,26 +78,55 @@ def main():
         except (RuntimeError, OSError, ImportError, ValueError, TypeError):
             display("Removal unverified. Check Windows Credential Manager.")
 
+    active = None
+
+    def cancel_job():
+        if active is not None:
+            active.cancel()
+            display("Cancelled. Any work already sent may still finish.")
+            stop.configure(state="disabled")
+
+    def close():
+        cancel_job()
+        root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", close)
+
     def submit():
+        nonlocal active
         text = q.get("1.0", "end").strip()
         if not 0 < len(text) <= 1500:
             return display("Enter 1 to 1500 characters.")
         target = mode.get()
         consent = False
+        quote = None
         if target == "personal":
+            try:
+                quote = PERSONAL_BUDGET.preview()
+            except (RuntimeError, AttributeError):
+                return display("Usage unknown or limit reached. No request sent.")
+            amount, level = quote
+            warning = "Budget warning (75% or more). " if level == "warn" else ""
             consent = messagebox.askyesno(
                 "Confirm each call",
-                "Adult use only. Send this question to OpenAI on your account? Provider charges may apply. Do not include student records.",
+                warning
+                + f"Reserved maximum USD {amount / 1000000:.6f}. Adult use only. Send this question to OpenAI on your account? Provider charges may apply. Do not include student records.",
             )
             if not consent:
                 return
         for b in controls.winfo_children():
             b.configure(state="disabled")
+        active = job = Cancellation()
+        stop.configure(state="normal")
         display("Waiting for " + target + " model…")
 
         def run():
             try:
-                jobs.put(reply(text, target, vault, approved=consent))
+                jobs.put(
+                    reply(
+                        text, target, vault, approved=consent, cancel=job, quote=quote
+                    )
+                )
             except (RuntimeError, OSError, ImportError, ValueError, TypeError):
                 jobs.put(
                     "Unavailable. Check your selected model. No fallback attempted."
@@ -100,14 +136,25 @@ def main():
         root.after(100, poll)
 
     def poll():
+        nonlocal active
         try:
-            display(jobs.get_nowait())
+            result = jobs.get_nowait()
+            if not active.cancelled:
+                display(result)
+            active = None
+            stop.configure(state="disabled")
         except Empty:
             return root.after(100, poll)
         for b in controls.winfo_children():
             b.configure(state="normal")
 
     ttk.Button(controls, text="Ask", command=submit).pack(side="left")
+
+    stop = ttk.Button(
+        panel, text="Cancel request", state="disabled", command=cancel_job
+    )
+    stop.pack(before=output, anchor="w")
+    root.bind("<Escape>", lambda event: cancel_job())
 
     def save_speech():
         text = output.get("1.0", "end").strip()
@@ -137,7 +184,7 @@ def main():
         ttk.Button(controls, text="Save narration", command=save_speech).pack(
             side="left"
         )
-    if CLOUD_VERIFIED:
+    if CLOUD_VERIFIED and PERSONAL_BUDGET is not None:
         ttk.Button(controls, text="Connect personal account", command=connect).pack(
             side="left"
         )
