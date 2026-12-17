@@ -1,9 +1,10 @@
 name: Windows readiness
 on:
   push:
-    branches: [feature/device-readiness, feature/revision-and-recovery, feature/companion-release, feature/native-privacy-checks, feature/platform-validation, feature/offline-desktop]
+    branches: [main, feature/release-verification]
     paths:
       - 'companion/**'
+      - 'dist/**'
       - '.github/workflows/windows-readiness.yml'
   workflow_dispatch:
 permissions:
@@ -13,6 +14,8 @@ jobs:
     if: github.repository == 'StarAv18/ShikshaOS' && github.event.repository.private == false
     runs-on: windows-2022
     timeout-minutes: 8
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +34,7 @@ jobs:
       - name: Build and smoke test local studio without publishing binaries
         run: |
           python -m pip install --no-cache-dir --disable-pip-version-check pyinstaller==6.22.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python companion/build_studio.py "$env:RUNNER_TEMP/shiksha-portable"
 
       - name: Verify packaged native tutor in an isolated folder

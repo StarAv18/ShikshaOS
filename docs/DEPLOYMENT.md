@@ -24,3 +24,7 @@ For a regression in the mobile restore field or cache v8, restore private site v
 This desktop-only change retains private website v7. Roll back by using the complete previous desktop folder or the source at main after PR 9, d588349bd4931439b9799971b3e0e3b023c4f9a6. The old Ask action can consult local Ollama on unmatched text. Keep cloud access disabled. No learner data migration is required.
 
 For a bilingual browser regression, restore private version 7 at site source bb95e629e18ab6db64072b0ce8b8ad497dc0da4e. GitHub main after PR 10 is 934334c4d7364373311d96b8ed86bff850a4ffff. Roll back the loopback launcher and all its assets together. Worker cache v9 refreshes static assets independently of lesson history. Preserve backups and keep personal cloud off.
+
+## v8 verification update
+
+No site or learner data migration. Keep the [verified site revision](RELEASE_REPORT.md) and v8 ZIP unchanged. For a regression in the verification update, revert its merge through a reviewed branch and compare the workflow and tests with 227aaed9f21ec1653f47b5ced62500154bb8213c. Preserve unrelated subsequent changes. Repeat local checks before publishing any replacement.

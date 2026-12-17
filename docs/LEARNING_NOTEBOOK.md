@@ -165,3 +165,15 @@ Interview mein bol sakte hain ki asli key ke bina boundary test ki. Random dummy
 **Bug.** Browser aur local Python studio mein do menus dikh rahe the. Ek shared picker rakha. Question edit karne ke baad purana model answer aa sakta tha. Ab input change pe request cancel hoti hai aur revision number badhta hai. Late response ka number match na kare toh usse discard karte hain.
 
 **Interview.** Vertex (3, 5) valid hai, phir graph button kyun nahi dikhta? Lab mein k ki limit −3 se 3 hai. Value ko silently change karne se wrong graph dikhta. Calculation aur graph range alag check karte hain.
+
+## 17 December 2026 · Offline learner journey
+
+**Interview question** — Kaise pata chala ki offline mode mein student ek lesson complete kar sakta hai?
+
+Chromium mein service worker ready hone ke baad network band kiya aur page reload kiya. “jhula” search karke Card 10 ka source dekha, Hindi lesson khola aur pendulum lab chalaya. Sirf home page load hone se quiz aur progress ka proof nahi milta. Isliye answer submit karke progress bhi reload kiya.
+
+Small angles par T = 2π√(L/g). Ek metre ke pendulum ka period Earth par 2.01 s aur Moon par 4.94 s hai. Moon par g kam hai, isliye ek swing zyada time leta hai. Quiz mein g same rakhkar length chaar guna ki, toh √4 = 2 ki wajah se 2 s ka period 4 s hua.
+
+**Storage block ho toh kya hoga?** Session mein 1/1 dikha. Reload ke baad blocked storage par Start aaya aur allowed storage par 1/1 raha. Dono expected hain. Offline app files aur learner history ke storage alag hain.
+
+**Real bug** — Windows workflow purani branches dekh raha tha. Ab main par desktop, web assets ya workflow badalne par check trigger ho sakta hai. Run ka result aaye bina Windows pass nahi bolenge. Isi tarah 19 files match hone se signed-in hosting prove nahi hoti.

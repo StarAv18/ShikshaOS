@@ -74,3 +74,7 @@ The WAV package passed ten synthetic command checks and a real decoder round tri
 Fresh staged checkout passed npm ci, node --check dist/app.js, node test.cjs, npm test, 37 companion tests and Chromium 158 at widths 360, 768 and 1440. The real browser loaded a Hindi range calculation while disconnected and completed the previous navigation and backup checks. The DOM suite matched all 20 Python templates, their expected answers and lesson links with storage blocked. All 20 worked via the running loopback Python solver. Tested incorrect units, gravity and angle limits, out-of-range graph suppression and a simulated late local response after editing.
 
 These checks do not establish Windows persistence, microphone quality, learner outcomes, authenticated production behavior or live provider billing. No real credentials or student records used.
+
+## 17 December 2026 · v8 release verification
+
+Clean checkout with candidate changes applied and npm ci passed the [release checks](RELEASE_REPORT.md). Negative controls rejected a modified site app.js and an extra ZIP member in temporary copies. Linux packaged builds passed on a virtual display. Windows, physical audio, authenticated hosting, cloud providers and field validation require separate evidence.

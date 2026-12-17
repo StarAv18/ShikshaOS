@@ -33,3 +33,7 @@ The browser worker strips only the URL fragment before matching its fixed asset 
 Desktop Ask uses a formula-only branch that returns before any model call, including on unsupported input. The separate Ollama button retains the loopback route. Example selection asks before replacing text. A pending job locks selection and editing until its result is consumed. Topic recognition only fills the editor. The browser build has no dependency on the Tk picker.
 
 Learn shares a single bilingual example picker across static and loopback editions. Fixed patterns parse numeric input only. The browser computes the ten example families locally. Algebra links pass through the existing bounds validator. Loopback Solve offline still uses the Python engine. Editing invalidates stale worked answers and aborts outstanding local model display. Synthetic delayed-response tests check cancellation separately from the live loopback formula path.
+
+## Release verification
+
+tests/release.py compares the tracked dist files with a separate site checkout and the offline ZIP, then recomputes the synthetic benchmark in memory. tests/browser.py serves the selected distribution on loopback, waits for service worker control and takes the browser offline. This isolates caching and persistence behavior from the host's sign-in layer. Desktop packaging and OS credentials need separate platform evidence.

@@ -27,3 +27,7 @@ The WAV-only build and Chromium regression use local processes and synthetic inp
 Desktop examples and Ask require only Python with Tk. Windows start does not install packages. Optional Ollama use stays on loopback. Personal cloud remains gated. Window checks use a temporary virtual display, synthetic clips and no paid service.
 
 The browser example picker and additional formulas use local JavaScript. No hosted model request, payment method, telemetry service, child account or additional infrastructure was introduced. The optional local Python solver remains bound to loopback.
+
+## Release verification
+
+The v8 verifier uses local files and synthetic data. Windows readiness is restricted to the named public repository on a standard windows-2022 runner with an eight-minute job limit. The job skips private repositories. No paid runner, model endpoint or cloud fallback was enabled. Missing Windows results remain unverified.
