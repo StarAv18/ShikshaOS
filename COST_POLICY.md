@@ -21,3 +21,5 @@ The portable tutor builds use a local Python environment, no hosted inference an
 The TLS privacy fixture runs only on loopback with synthetic data and test-only rates. No live service, platform key, external certificate authority or billable request is involved. Token counts are informational. They do not enable spending.
 
 Guided practice uses local arithmetic, existing static files and synthetic examples. No new service, billable job, key, provider call or network fallback. The standalone download works without a hosting account. Existing cloud gates remain closed.
+
+The WAV-only build and Chromium regression use local processes and synthetic inputs. Windows checks retain the public-only standard runner, read-only token and eight-minute timeout. No uploaded executables, paid runners, provider calls or additional infrastructure. Personal cloud access stays disabled.

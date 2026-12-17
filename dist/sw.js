@@ -1,4 +1,4 @@
-const name = "shiksha-pack-v7";
+const name = "shiksha-pack-v8";
 const paths = [
   "./",
   "index.html",
@@ -51,13 +51,15 @@ self.addEventListener("activate", (event) =>
   ),
 );
 self.addEventListener("fetch", (event) => {
-  if (event.request.method === "GET" && paths.includes(event.request.url))
+  // A hash route selects a screen in the same cached document.
+  const url = event.request.url.split("#", 1)[0];
+  if (event.request.method === "GET" && paths.includes(url))
     event.respondWith(
       caches
         .open(name)
         .then(
           async (cache) =>
-            (await cache.match(event.request)) || fetch(event.request),
+            (await cache.match(url)) || fetch(event.request),
         ),
     );
 });

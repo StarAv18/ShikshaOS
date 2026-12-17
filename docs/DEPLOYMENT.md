@@ -18,3 +18,5 @@ Desktop follow-up leaves version 5 unchanged. GitHub main after PR 5 is 29fc1f0d
 Native privacy changes leave all version 5 web assets unchanged. Roll back the local companion to main at 0a3465d3119c524687d316eda18aa647a4bebca5 if needed. Keep the cloud gate disabled. Do not persist or redistribute temporary TLS test material.
 
 Guided practice rollback target is private version 5, site source 37fcc4fed6d0f1ee8a421cdb870de4ec8b784515. GitHub main after PR 7 is 6c9b010d36353e50c5ecd16b3c540b94ad45d97e. Restore the complete previous version, close old tabs and reopen online to refresh the worker. Cache v7 replaces prior Shiksha packs on activation. Preserve attempt history. Use the offline download for disconnected use where private hosting disallows caching.
+
+For a regression in the mobile restore field or cache v8, restore private site version 6 at source 1b6b6bc99079114fe28f23e951ba3d8ec376a885. GitHub main after PR 8 is b8670448d8a85ed88910f9b2e8ce4497a04d178f. Keep lesson storage intact. Close tabs and reopen the local studio online to refresh the worker. For a desktop regression use the previous complete build folder. Keep personal cloud disabled.

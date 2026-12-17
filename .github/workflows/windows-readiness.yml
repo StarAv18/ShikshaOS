@@ -1,7 +1,7 @@
 name: Windows readiness
 on:
   push:
-    branches: [feature/device-readiness, feature/revision-and-recovery, feature/companion-release, feature/native-privacy-checks]
+    branches: [feature/device-readiness, feature/revision-and-recovery, feature/companion-release, feature/native-privacy-checks, feature/platform-validation]
     paths:
       - 'companion/**'
       - '.github/workflows/windows-readiness.yml'
@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Windows credential adapter
-        run: python -m pip install --no-cache-dir --disable-pip-version-check keyring==25.6.0
+        run: python -m pip install --no-cache-dir --disable-pip-version-check keyring==25.6.0 pywin32-ctypes==0.2.3
       - name: Test local routing and safety checks
         run: python -m unittest discover -s companion
       - name: Exercise Tk without a microphone or provider
@@ -35,3 +35,8 @@ jobs:
 
       - name: Verify packaged native tutor in an isolated folder
         run: python companion/build_desktop.py "$env:RUNNER_TEMP/shiksha-native" --window
+      - name: Test WAV-only tutor with synthetic audio
+        run: |
+          python -m pip install --no-cache-dir --disable-pip-version-check espeakng-loader==0.2.4 pocketsphinx==5.0.4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python companion/build_desktop.py "$env:RUNNER_TEMP/shiksha-wav" --wav --window

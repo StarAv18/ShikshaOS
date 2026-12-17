@@ -21,6 +21,24 @@ import provider as p
 
 
 class Storage(unittest.TestCase):
+    def test_device_persistence(self):
+        api = Mock(CRED_PERSIST_LOCAL_MACHINE=2)
+        backend = Mock(persist=3)
+        self.assertIs(p.device_vault(backend, api), backend)
+        self.assertEqual(backend.persist, 2)
+
+        class Ignored:
+            @property
+            def persist(self):
+                return 3
+
+            @persist.setter
+            def persist(self, value):
+                pass
+
+        with self.assertRaises(RuntimeError):
+            p.device_vault(Ignored(), api)
+
     def test_failed_removal_locks_reads(self):
         vault = p.Vault()
         backend = vault.backend = Mock()

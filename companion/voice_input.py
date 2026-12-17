@@ -15,6 +15,10 @@ TOPICS = {
     "motion": 8,
     "pendulum": 9,
     "velocity": 6,
+    "subtraction": 0,
+    "substitution": 1,
+    "parabola": 3,
+    "quadratic": 4,
 }
 RATE = 16000
 SECONDS = 4
@@ -133,7 +137,7 @@ if __name__ == "__main__":
     print("Ready for an optional four-second recording. No audio is saved.")
     if (
         input(
-            "Type YES and then say speed, square, gravity, pendulum, motion or velocity. "
+            "Type YES and then say one word • " + ", ".join(TOPICS) + ". "
         )
         == "YES"
     ):

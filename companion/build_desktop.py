@@ -10,17 +10,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build(output, voice=False, window=False):
+def build(output, voice=False, window=False, wav=False):
     output = output.resolve()
     if output.is_relative_to(ROOT) or output.exists():
         raise ValueError("Choose a new output folder outside the repository")
     extra = ["--exclude-module", "keyring"]
-    if voice:
+    if voice and wav:
+        raise ValueError("Choose a single audio mode")
+    if voice or wav:
         for name in ("espeakng_loader", "pocketsphinx"):
             __import__(name)
             extra.extend(["--collect-all", name])
         # The PyInstaller hook collects the platform-specific PortAudio library.
-        __import__("sounddevice")
+        if voice:
+            __import__("sounddevice")
+        else:
+            extra.extend(["--exclude-module", "sounddevice"])
     else:
         for name in ("espeakng_loader", "pocketsphinx", "sounddevice"):
             extra.extend(["--exclude-module", name])
@@ -81,7 +86,12 @@ def build(output, voice=False, window=False):
             ).stdout
 
         report = test("--self-test")
-        if "Personal cloud disabled" not in report or (voice and "6 / 6" not in report):
+        if (
+            "Personal cloud disabled" not in report
+            or ((voice or wav) and "10 / 10" not in report)
+            or (voice and "Audio adapter loaded" not in report)
+            or (wav and "WAV only" not in report)
+        ):
             raise RuntimeError("Incomplete portable check")
         print(report)
         if window:
@@ -91,7 +101,9 @@ def build(output, voice=False, window=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    parser.add_argument("--voice", action="store_true")
+    audio = parser.add_mutually_exclusive_group()
+    audio.add_argument("--voice", action="store_true")
+    audio.add_argument("--wav", action="store_true")
     parser.add_argument("--window", action="store_true")
     opts = parser.parse_args()
-    build(opts.output, opts.voice, opts.window)
+    build(opts.output, opts.voice, opts.window, opts.wav)

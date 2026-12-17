@@ -56,3 +56,9 @@ Native privacy follow-up — 33 Python tests passed on Linux. A localhost HTTPS 
 Passed npm ci --ignore-scripts, node --check dist/app.js, node test.cjs, npm test and python -m unittest discover -s companion (33 passed). Verified 2,646 calculations, 378 graph round trips, invalid graph inputs, 240 synthetic classroom answers, shared prerequisite deadlines and early/late retries. The web suite covers local history recovery, denied storage, duplicate note excerpts, cache replacement, file mode, voice fallbacks and ten loopback lesson patterns. Retrieval matched 20/20 top results on the internal fixture. No independent learning outcome is inferred.
 
 Still unverified on a physical microphone, Windows vault, signed-in production browser and live user-funded cloud provider. No cloud key used.
+
+## 17 December 2026 • Offline and device checks
+
+A fresh checkout passed npm ci, node --check dist/app.js, node test.cjs, npm test and 35 companion unit tests. Chromium 158 on loopback passed the keyboard graph exercise, language switching, offline reload, teacher expansion, navigation and width checks at 360, 768 and 1440 px. The narrow context denied storage. The other two restored a synthetic backup, reloaded Settings offline, exported matching history and displayed prerequisite reviews. These checks caught the hash reload failure and mobile file input overflow before the fixes.
+
+Linux Python 3.12 and PyInstaller 6.22.3 built and ran basic Tk and WAV-only self-tests without a window, plus the portable studio smoke test. Synthetic clips matched all ten commands and expected worked lessons. Hindi output had an audible signal. The microphone was never requested. No physical speech accuracy or Windows persistence result is inferred. Production sign-in and external learners remain unverified.

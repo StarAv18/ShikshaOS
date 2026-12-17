@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from provider import Cancellation
 from voice_input import (
+    TOPICS,
     RATE,
     SECONDS,
     audible,
@@ -18,6 +19,18 @@ from voice_input import (
 
 
 class Voice(unittest.TestCase):
+    def test_lesson_coverage(self):
+        from formulas import EXAMPLES
+        from tutor import solve
+
+        self.assertEqual(sorted(TOPICS.values()), list(range(len(EXAMPLES))))
+        with patch("voice_input.decoder") as decoder:
+            for word, index in TOPICS.items():
+                decoder.return_value.hyp.return_value.hypstr = word
+                topic, question = recognize(struct.pack("<h", 500) * RATE)
+                self.assertEqual(topic, word)
+                self.assertIn(f"Field note {index+1:02d}", solve(question))
+
     def test_wav(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "input.wav"

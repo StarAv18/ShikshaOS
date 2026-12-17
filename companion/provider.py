@@ -128,6 +128,15 @@ def valid_key(value):
     )
 
 
+def device_vault(adapter, api):
+    # The keyring backend otherwise defaults to enterprise persistence.
+    local = api.CRED_PERSIST_LOCAL_MACHINE
+    adapter.persist = local
+    if adapter.persist != local:
+        raise RuntimeError("Device-local persistence unavailable")
+    return adapter
+
+
 class Vault:
     """Prefer Windows Credential Manager. Else retain only a session reference."""
 
@@ -147,12 +156,12 @@ class Vault:
         )
         if sys.platform == "win32":
             try:
-                from keyring.backends.Windows import WinVaultKeyring, pywintypes
+                from keyring.backends.Windows import WinVaultKeyring, pywintypes, win32cred
                 from keyring.errors import KeyringError
 
                 self.storage_errors += (KeyringError, pywintypes.error)
 
-                self.backend = WinVaultKeyring()
+                self.backend = device_vault(WinVaultKeyring(), win32cred)
             except self.storage_errors:
                 self.backend = None
 
