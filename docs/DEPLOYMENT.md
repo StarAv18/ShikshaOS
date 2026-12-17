@@ -22,3 +22,5 @@ Guided practice rollback target is private version 5, site source 37fcc4fed6d0f1
 For a regression in the mobile restore field or cache v8, restore private site version 6 at source 1b6b6bc99079114fe28f23e951ba3d8ec376a885. GitHub main after PR 8 is b8670448d8a85ed88910f9b2e8ce4497a04d178f. Keep lesson storage intact. Close tabs and reopen the local studio online to refresh the worker. For a desktop regression use the previous complete build folder. Keep personal cloud disabled.
 
 This desktop-only change retains private website v7. Roll back by using the complete previous desktop folder or the source at main after PR 9, d588349bd4931439b9799971b3e0e3b023c4f9a6. The old Ask action can consult local Ollama on unmatched text. Keep cloud access disabled. No learner data migration is required.
+
+For a bilingual browser regression, restore private version 7 at site source bb95e629e18ab6db64072b0ce8b8ad497dc0da4e. GitHub main after PR 10 is 934334c4d7364373311d96b8ed86bff850a4ffff. Roll back the loopback launcher and all its assets together. Worker cache v9 refreshes static assets independently of lesson history. Preserve backups and keep personal cloud off.

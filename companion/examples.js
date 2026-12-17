@@ -1,28 +1,13 @@
 // Only served inside the loopback studio.
 (() => {
-  const examples = JSON.parse(document.querySelector('meta[name="patterns"]').content);
   const session = document.querySelector('meta[name="local-session"]').content;
   function attach() {
     if (!window.document) return;
     const follow = document.getElementById("follow");
-    if (!follow || document.getElementById("patterns")) return;
+    if (!follow || document.getElementById("worked")) return;
     const field = document.getElementById("query");
     const bar = document.createElement("div");
     bar.className = "row";
-    const picker = document.createElement("select");
-    picker.id = "patterns";
-    picker.style.maxWidth = "100%";
-    picker.setAttribute("aria-label", "Offline examples / उदाहरण");
-    picker.add(new Option("Choose an example · उदाहरण", ""));
-    examples.forEach((q, i) => picker.add(new Option((i+1) + ". " + q, q)));
-    picker.onchange = () => {
-      if (picker.value) {
-        field.value = picker.value;
-        field.dispatchEvent(new Event("input"));
-        field.focus();
-        picker.selectedIndex = 0;
-      }
-    };
     const solve = document.createElement("button");
     solve.type = "button";
     solve.textContent = "Solve offline · हल करें";
@@ -58,7 +43,8 @@
         clearTimeout(timer);
       }
     };
-    bar.append(picker, solve);
+    solve.id = "offline-solve";
+    bar.append(solve);
     follow.parentElement.parentElement.before(bar, result);
   }
   attach();

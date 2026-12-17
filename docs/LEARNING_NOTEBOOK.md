@@ -155,3 +155,13 @@ Interview mein bol sakte hain ki asli key ke bina boundary test ki. Random dummy
 **Interview.** WAV test se kya prove hua? Synthetic “speed” audio se suggestion aaya. Submit automatically nahi hua. Hindi answer ko WAV mein save kiya aur signal check kiya. Room noise, microphone quality aur human pronunciation par accuracy abhi unknown hai.
 
 **Layout regression.** 640 × 550 window mein answer box ki requested height itni badi thi ki footer hide ho raha tha. Text box ko pehle chhota rakha aur available space mein expand kiya. Ab test footer ki visibility aur height dono check karta hai.
+
+## 17 December • Browser aur desktop mein same examples
+
+**Problem.** Desktop ke kuch examples browser Search mein sirf related notes dikhate the. Ab browser mein 10 topics ke 20 editable examples hain. Test Python ke actual templates ko browser menu se compare karta hai. Har result ka number aur linked lesson bhi check hota hai.
+
+**Maths.** Agar landing aur launch ki height same ho aur air drag ignore karein, R = v² sin(2θ) / g. Speed 10 m/s, angle 45° aur g = 10 m/s² se R = 100 × 1 / 10 = 10 m. Speed double karo toh range 40 m hoti hai. JavaScript mein sin radians leta hai, isliye 2θ degrees ko θπ/90 mein convert karte hain. 90° pe horizontal distance zero hai.
+
+**Bug.** Browser aur local Python studio mein do menus dikh rahe the. Ek shared picker rakha. Question edit karne ke baad purana model answer aa sakta tha. Ab input change pe request cancel hoti hai aur revision number badhta hai. Late response ka number match na kare toh usse discard karte hain.
+
+**Interview.** Vertex (3, 5) valid hai, phir graph button kyun nahi dikhta? Lab mein k ki limit −3 se 3 hai. Value ko silently change karne se wrong graph dikhta. Calculation aur graph range alag check karte hain.

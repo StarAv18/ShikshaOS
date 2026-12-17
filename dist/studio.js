@@ -95,6 +95,32 @@ function reviewPanel() {
     '</div><p class="muted">A correct retry removes the question. Both attempts count.</p></article>'
   );
 }
+const formulaExamples = [
+  [
+    "4 - (-3)",
+    "3x + 1, x = -2",
+    "(-4)²",
+    "vertex y = 2(x - 3)^2 + 5",
+    "factor x^2 + 5x + 6",
+    "speed 60 m in 5 s",
+    "acceleration 14 m/s to 2 m/s in 3 s",
+    "free fall 2 s g=10 m/s²",
+    "range 10 m/s 45° g=10 m/s²",
+    "pendulum 1 m g=9.8 m/s²",
+  ],
+  [
+    "४ - (-३)",
+    "३x + १, x = -२",
+    "-४ का वर्ग",
+    "शीर्ष y = २(x - ३)^2 + ५",
+    "गुणनखंड x^2 + ५x + ६",
+    "चाल ६० मीटर ५ सेकंड में",
+    "त्वरण १४ m/s से २ m/s ३ सेकंड में",
+    "मुक्त पतन २ सेकंड g=१० m/s²",
+    "परास १० m/s ४५ डिग्री g=१० m/s²",
+    "लोलक १ मीटर g=९.८ m/s²",
+  ],
+];
 function learn() {
   const s = db.summary();
   view.innerHTML =
@@ -116,19 +142,51 @@ function learn() {
     catalog() +
     "</div>";
   const q = el("query");
+  const examples = document.createElement("select");
+  examples.id = "formula-examples";
+  examples.setAttribute("aria-label", "Editable examples • उदाहरण चुनें");
+  examples.add(new Option("Edit a worked example • उदाहरण चुनें", ""));
+  for (const [index, items] of formulaExamples.entries()) {
+    const group = document.createElement("optgroup");
+    group.label = index ? "हिन्दी" : "English";
+    items.forEach((item, i) =>
+      group.append(new Option(num(i) + " · " + item, item)),
+    );
+    examples.append(group);
+  }
+  el("ask").after(examples);
+  examples.onchange = () => {
+    if (!examples.value) return;
+    voice.stop();
+    q.value = examples.value;
+    q.dispatchEvent(new Event("input"));
+    examples.selectedIndex = 0;
+    el("notice").textContent =
+      lang.selectedIndex === 2
+        ? "अंक बदलें और Search दबाएँ।"
+        : "Edit the numbers, then press Search.";
+    q.focus();
+  };
   q.value = lastQuery;
   localTutor(el("ask"), q);
   notesPanel();
+  q.addEventListener("input", () => {
+    el("results").replaceChildren();
+    el("excerpts")?.replaceChildren();
+    lastQuery = "";
+  });
   document.querySelectorAll(".examples button").forEach(
     (b) =>
       (b.onclick = () => {
         q.value = b.textContent;
+        q.dispatchEvent(new Event("input"));
         el("ask").requestSubmit();
       }),
   );
   const startSpeech = () =>
     voice.listen(locale(), (text) => {
       q.value = text;
+      q.dispatchEvent(new Event("input"));
       q.focus();
     });
   const talk = el("talk");
@@ -198,7 +256,11 @@ function learn() {
       el("results").innerHTML =
         '<div class="example"><small>Formula calculation · rounded to five decimals</small><ol>' +
         calc.steps.map((x) => "<li>" + x + "</li>").join("") +
-        "</ol></div>" +
+        "</ol>" +
+        (calc.vertex && graphLink(calc.vertex)
+          ? button(graphLink(calc.vertex), "Open this graph →")
+          : "") +
+        "</div>" +
         lessonLink(calc.i);
       return;
     }

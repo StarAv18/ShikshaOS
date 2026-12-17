@@ -9,7 +9,13 @@ function localTutor(form, query) {
   const follow = controls.querySelector("#follow"),
     cancel = controls.querySelector("#cancel-ask"),
     status = controls.querySelector("#local-response");
-  let job;
+  let job,
+    revision = 0;
+  query.addEventListener("input", () => {
+    revision++;
+    job?.abort();
+    status.textContent = "";
+  });
   cancel.onclick = () => job?.abort();
   follow.onclick = async () => {
     const question = query.value.trim();
@@ -17,6 +23,7 @@ function localTutor(form, query) {
       query.focus();
       return;
     }
+    const turn = revision;
     job = new AbortController();
     const timer = setTimeout(() => job.abort(), 48000);
     const leave = () => job.abort();
@@ -40,12 +47,14 @@ function localTutor(form, query) {
       });
       if (!response.ok) throw Error();
       const data = await response.json();
+      if (turn !== revision || job.signal.aborted) return;
       status.textContent =
         data.answer +
         " · " +
         ((performance.now() - start) / 1000).toFixed(1) +
         " s";
     } catch {
+      if (turn !== revision) return;
       status.textContent = job.signal.aborted
         ? "Display cancelled. Local computation may finish in the background."
         : "Local model unavailable. Try lesson search instead.";

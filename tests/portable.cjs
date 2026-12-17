@@ -34,18 +34,29 @@ async function check() {
     const w = dom.window, d = w.document;
     if (d.readyState !== "complete")
       await new Promise(resolve => w.addEventListener("load",resolve,{once:true}));
-    const picker = d.getElementById("patterns"), query = d.getElementById("query");
-    assert.equal(picker.options.length,11);
+    const picker = d.getElementById("formula-examples"), query = d.getElementById("query");
+    assert.equal(picker.options.length,21);
     const result = d.getElementById("worked");
-    for (let n=1;n<=10;n++) {
+    for (let n=1;n<=20;n++) {
       picker.selectedIndex=n;
       picker.dispatchEvent(new w.Event("change"));
       assert.equal(query.value, picker.options[n].value);
-      picker.nextElementSibling.click();
+      assert.equal(result.textContent,"");
+      d.getElementById("offline-solve").click();
       for (let i=0;i<100 && result.textContent==="…";i++) await delay(15);
-      assert.ok(result.textContent.includes("Field note "+String(n).padStart(2,"0")),result.textContent);
+      assert.ok(result.textContent.includes((n<=10?"Field note ":"पाठ ")+String((n-1)%10+1).padStart(2,"0")),result.textContent);
     }
-    console.log("All ten offline patterns passed via loopback UI");
+    // An edited question must not receive a late answer for the old one.
+    let finish;
+    w.fetch = () => new Promise(resolve => { finish=resolve; });
+    const pending=d.getElementById("follow").onclick();
+    picker.selectedIndex=1;
+    picker.dispatchEvent(new w.Event("change"));
+    finish({ok:true,json:async()=>({answer:"stale"})});
+    await pending;
+    assert.equal(d.getElementById("local-response").textContent,"");
+    assert.equal(result.textContent,"");
+    console.log("All 20 bilingual offline patterns passed via loopback UI");
   } finally {
     clearTimeout(watchdog);
     dom?.window.close();

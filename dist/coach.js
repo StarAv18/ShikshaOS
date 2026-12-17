@@ -3,6 +3,7 @@ function calculate(raw) {
   const text = raw
     .toLowerCase()
     .replace(/[०-९]/g, (n) => String(n.charCodeAt(0) - 2406))
+    .replaceAll("डिग्री", "°")
     .replaceAll("मीटर", "m")
     .replaceAll("सेकंड", "s")
     .replaceAll("सेकण्ड", "s")
@@ -20,6 +21,118 @@ function calculate(raw) {
     return match ? match.slice(1).map(Number) : null;
   };
   const round = (n) => Number(n.toFixed(5));
+  const hi = /[\u0900-\u097f]/.test(raw);
+  const explain = (en, hindi) => (hi ? hindi : en);
+  const result = (i, ...steps) => ({ i, steps });
+  const gravity = " g ?= ?" + numeric + " m/s\\^2";
+  let example = read(
+    "(?:range|परास) " + numeric + " m/s " + numeric + " ?°" + gravity,
+  );
+  if (example) {
+    const [v, angle, g] = example;
+    if (!g || angle > 90) return result(8, "0° ≤ θ ≤ 90°, g > 0");
+    const distance =
+      angle === 90 ? 0 : (v * v * Math.sin((angle * Math.PI) / 90)) / g;
+    return result(
+      8,
+      explain(
+        "Same launch and landing height, no air resistance",
+        "समान ऊँचाई, बिना वायु प्रतिरोध",
+      ),
+      "R = v² sin(2θ) / g",
+      v + "² × sin(2 × " + angle + "°) ÷ " + g,
+      round(distance) + " m",
+    );
+  }
+  example = read("(?:pendulum|लोलक) " + numeric + " m" + gravity);
+  if (example) {
+    const [length, g] = example;
+    return length && g
+      ? result(
+          9,
+          explain(
+            "Small swings, constant gravity",
+            "छोटे दोलन, स्थिर गुरुत्वीय त्वरण",
+          ),
+          "T = 2π√(L/g)",
+          "2π√(" + length + " ÷ " + g + ")",
+          round(2 * Math.PI * Math.sqrt(length / g)) + " s",
+        )
+      : result(9, "L > 0, g > 0");
+  }
+  const compact = /\d \d/.test(text) ? "" : text.replaceAll(" ", "");
+  const parts = (regex) => compact.match(regex)?.slice(1).map(Number);
+  example = parts(/^(-?\d{1,5})-\(-([0-9]{1,5})\)$/);
+  if (example) {
+    const [a, b] = example;
+    return result(
+      0,
+      explain(
+        "Subtracting a negative is addition",
+        "ऋणात्मक संख्या घटाना जोड़ने के बराबर है",
+      ),
+      a + " − (−" + b + ") = " + a + " + " + b,
+      String(a + b),
+    );
+  }
+  example = parts(/^(-?\d{1,5})x([+-]\d{1,5}),x=(-?\d{1,5})$/);
+  if (example) {
+    const [a, b, x] = example;
+    return result(
+      1,
+      "x = " + x,
+      a + " × (" + x + ") + (" + b + ")",
+      String(a * x + b),
+    );
+  }
+  example = parts(
+    /^(?:vertex|शीर्ष)y=(-?\d{1,5})\(x([+-]\d{1,5})\)\^2([+-]\d{1,5})$/,
+  );
+  if (example) {
+    const [a, b, k] = example;
+    if (!a)
+      return result(
+        3,
+        explain(
+          "A constant has no unique vertex",
+          "स्थिर फलन का एक अद्वितीय शीर्ष नहीं है",
+        ),
+      );
+    return {
+      ...result(
+        3,
+        "x + (" + b + ") = 0",
+        "x = " + -b,
+        (a > 0 ? explain("Minimum", "न्यूनतम") : explain("Maximum", "अधिकतम")) +
+          " (" +
+          -b +
+          ", " +
+          k +
+          ")",
+      ),
+      vertex: { action: "setQuadratic", a, h: -b, k },
+    };
+  }
+  example = parts(/^(?:factor|गुणनखंड)x\^2([+-]\d{1,5})x([+-]\d{1,5})$/);
+  if (example) {
+    const [b, c] = example;
+    const D = b * b - 4 * c;
+    if (!Number.isInteger(Math.sqrt(D)))
+      return result(
+        4,
+        "D = " + D,
+        explain("No integer linear factors", "पूर्णांक रैखिक गुणनखंड नहीं हैं"),
+      );
+    const u = (b + Math.sqrt(D)) / 2,
+      v = b - u;
+    const factor = (n) => (n === 0 ? "x" : "(x" + (n > 0 ? "+" : "") + n + ")");
+    return result(
+      4,
+      "(" + u + ") + (" + v + ") = " + b,
+      "(" + u + ") × (" + v + ") = " + c,
+      factor(u) + " × " + factor(v),
+    );
+  }
   let pair = read(
     "(?:(?:speed|चाल|chaal) )?" +
       numeric +
@@ -84,7 +197,10 @@ function calculate(raw) {
       i: 7,
       steps: g
         ? [
-            "From rest, constant gravity, no drag",
+            explain(
+              "From rest, constant gravity, no drag",
+              "विराम से, बिना वायु प्रतिरोध",
+            ),
             "d = gt² / 2",
             g + " × " + t + "² ÷ 2",
             round((g * t * t) / 2) + " m",
