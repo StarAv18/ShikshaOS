@@ -49,10 +49,15 @@ def solve(question):
 
 
 def reply(text, target, vault, approved=False, cancel=None, quote=None, receipt=None):
-    if target == "local":
+    if target in ("local", "offline"):
         result = solve(text)
         if result:
             return "Formula check\n" + result
+        if target == "offline":
+            return (
+                "No matching formula. Choose an example and edit its numbers. "
+                "No question was sent.\nउदाहरण चुनें और उसके अंक बदलें।"
+            )
     return "Generated draft • verify with the lesson notes\n" + ask(
         text,
         target,

@@ -23,3 +23,5 @@ The TLS privacy fixture runs only on loopback with synthetic data and test-only 
 Guided practice uses local arithmetic, existing static files and synthetic examples. No new service, billable job, key, provider call or network fallback. The standalone download works without a hosting account. Existing cloud gates remain closed.
 
 The WAV-only build and Chromium regression use local processes and synthetic inputs. Windows checks retain the public-only standard runner, read-only token and eight-minute timeout. No uploaded executables, paid runners, provider calls or additional infrastructure. Personal cloud access stays disabled.
+
+Desktop examples and Ask require only Python with Tk. Windows start does not install packages. Optional Ollama use stays on loopback. Personal cloud remains gated. Window checks use a temporary virtual display, synthetic clips and no paid service.

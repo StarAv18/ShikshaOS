@@ -4,7 +4,7 @@ import argparse
 from importlib.util import find_spec
 
 from desktop import main
-from formulas import EXAMPLES
+from formulas import EXAMPLES, HINDI_EXAMPLES
 from provider import CLOUD_VERIFIED, PERSONAL_BUDGET
 from tutor import solve
 
@@ -15,11 +15,12 @@ def self_test():
     for i, q in enumerate(EXAMPLES, 1):
         if f"Field note {i:02d}" not in (solve(q) or ""):
             raise RuntimeError("Offline template check failed")
+    for i, q in enumerate(HINDI_EXAMPLES, 1):
+        if f"पाठ {i:02d}" not in (solve(q) or ""):
+            raise RuntimeError("Hindi template check failed")
     if "49" not in (solve("७ का वर्ग") or ""):
         raise RuntimeError("Hindi arithmetic failed")
-    print(
-        "All ten desktop formulas and Hindi arithmetic passed. Personal cloud disabled."
-    )
+    print("All 20 English and Hindi examples passed. Personal cloud disabled.")
     if find_spec("pocketsphinx") and find_spec("espeakng_loader"):
         from check_audio import check
 
