@@ -74,3 +74,7 @@ See [portable Tk instructions](companion/README.md) for a basic arithmetic tutor
 Run `python -m unittest discover -s companion` with Python 3.12 and an OpenSSL executable supporting `req -addext`. On Windows Git for Windows can supply OpenSSL. The local test server receives synthetic requests only. Personal cloud use stays disabled. The Tk tutor displays valid model-reported token counts for the current answer without exporting them.
 
 For a desktop tutor with file-based speech and no microphone adapter, follow the [WAV-only build instructions](companion/README.md). For offline browser regression testing, install Python Playwright and its Chromium browser, then run `python tests/browser.py`. Set CHROMIUM_PATH to use an installed Chromium executable. This test starts its own temporary loopback server and uses fresh browser contexts.
+
+### Desktop practice without a model
+
+From an extracted project folder on Windows with Python 3.12, Tk and the Python launcher installed, double-click `companion/windows-start.cmd`. On Linux use `python companion/desktop.py`. Choose one of 20 English or Hindi examples, edit the numbers and press **Ask**. Unsupported questions stay on the device. **Ask Ollama** is a separate action for a local model that you have already installed. Neither the launcher nor Ask installs packages or downloads weights.

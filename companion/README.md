@@ -1,12 +1,12 @@
 # Desktop experiment
 
-Use a Python 3 installation with Tk support. If you already have Ollama running on loopback with the local qwen2.5:0.5b model installed, start the desktop app from the repository root.
+Use Python 3.12 with Tk. Start the desktop app from the repository root or use windows-start.cmd on Windows. The basic app needs no model.
 
 ```sh
 python companion/desktop.py
 ```
 
-This experiment sends a learner-selected question to that fixed loopback endpoint. There is no browser listener, hosted account or automatic download. Confirm the model runs locally and disable remote features in the local runtime. Use synthetic questions only. The tutor is independent of the website and its practice history. The model can be wrong.
+Choose an editable English or Hindi example and press Ask for formula-only work. Ask Ollama uses the local qwen2.5:0.5b endpoint for questions outside the supported patterns. There is no browser listener, hosted account or automatic download. Confirm the model runs locally and disable remote features in the local runtime. Use synthetic questions only. The tutor is independent of the website and its practice history. The model can be wrong.
 
 ## Cloud gate
 
@@ -18,11 +18,11 @@ Before any cloud release, verify the provider terms and intended age group, run 
 
 With Ollama installed, set OLLAMA_NO_CLOUD=1 in the server environment, keep loopback binding and start the server. If the small Qwen model is missing and you choose to download its approximately 398 MB of weights, run `ollama pull qwen2.5:0.5b`. Run `python companion/check_local.py` for direct model output. Check the wording manually. Number matching alone cannot establish correctness.
 
-The desktop tutor separately handles narrowly phrased squares, speed and fourfold pendulum questions using formulas. Other replies are labelled drafts. The web app does not connect to the local server.
+The desktop tutor supports ten worked patterns in both languages. Model replies are labelled drafts. The web app does not connect to the local server.
 
 ### Optional offline narration
 
-On Python 3.12 install `espeakng-loader==0.2.4` for WAV export and `pocketsphinx==5.0.4` for the synthetic English test. Run `python companion/check_audio.py`. This uses a six-word grammar and synthesized test clips. It does not establish microphone accuracy or Hindi transcription quality.
+On Python 3.12 install `espeakng-loader==0.2.4` for WAV export and `pocketsphinx==5.0.4` for the synthetic English test. Run `python companion/check_audio.py`. This uses a ten-word grammar and synthesized test clips. It does not establish microphone accuracy or Hindi transcription quality.
 
 ### Local web launcher
 With the model already running, start `python companion/local_studio.py` and open http://127.0.0.1:8173. Use **Ask local model**. This separate mode serves the same studio and accepts only question text from its own temporary session. Do not expose it to a LAN. Only synthetic inputs should be used in demos. Test via `python companion/live_studio_check.py`. The optional Tk window is a separate interface and keeps personal provider features disabled.

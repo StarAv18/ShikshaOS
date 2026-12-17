@@ -15,6 +15,18 @@ EXAMPLES = (
     "range 10 m/s 45° g=10 m/s²",
     "pendulum 1 m g=9.8 m/s²",
 )
+HINDI_EXAMPLES = (
+    "४ - (-३)",
+    "३x + १, x = -२",
+    "-४ का वर्ग",
+    "शीर्ष y = २(x - ३)^2 + ५",
+    "गुणनखंड x^2 + ५x + ६",
+    "चाल ६० मीटर ५ सेकंड में",
+    "त्वरण १४ m/s से २ m/s ३ सेकंड में",
+    "मुक्त पतन २ सेकंड g=१० m/s²",
+    "परास १० m/s ४५ डिग्री g=१० m/s²",
+    "लोलक १ मीटर g=९.८ m/s²",
+)
 NUMBER = r"([0-9]{1,5}(?:\.[0-9]{1,3})?)"
 INTEGER = r"(-?[0-9]{1,5})"
 TERM = r"([+-][0-9]{1,5})"
@@ -25,6 +37,7 @@ def worked(q):
         return "Try a pattern with your own numbers • अपने अंक डालें\n" + "\n".join(
             EXAMPLES
         )
+    hindi = bool(re.search("[ऀ-ॿ]", q))
     q = (
         q.replace("²", "^2")
         .replace("मीटर", "m")
@@ -33,10 +46,9 @@ def worked(q):
         .replace("डिग्री", "°")
     )
     q = q.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
-    hindi = bool(re.search("[ऀ-ॿ]", q))
 
     def note(n, en, hi):
-        return f"{hi if hindi else en} · {'पाठ' if hindi else 'Field note'} {n:02d}."
+        return f"{hi if hindi and hi else en} · {'पाठ' if hindi else 'Field note'} {n:02d}."
 
     compact = q.replace(" ", "") if not re.search(r"[0-9] [0-9]", q) else ""
     m = re.fullmatch(INTEGER + r"-\(-([0-9]{1,5})\)", compact)

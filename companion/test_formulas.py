@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from formulas import EXAMPLES
+from formulas import EXAMPLES, HINDI_EXAMPLES
 from tutor import reply, solve
 
 
@@ -26,6 +26,41 @@ class Worked(unittest.TestCase):
                     self.assertIn(expected, result)
                     self.assertIn(f"Field note {n:02d}", result)
                     self.assertIn(q, solve("मदद"))
+
+    def test_offline_unknown_never_calls_model(self):
+        with patch("tutor.ask") as ask:
+            self.assertIn(
+                "No question was sent", reply("unknown topic", "offline", None)
+            )
+            ask.assert_not_called()
+            ask.return_value = "example"
+            self.assertIn("Generated draft", reply("unknown topic", "local", None))
+            ask.assert_called_once()
+
+    def test_hindi_templates(self):
+        with patch("tutor.ask", side_effect=AssertionError):
+            for i, (question, result) in enumerate(
+                zip(
+                    HINDI_EXAMPLES,
+                    (
+                        "= 7",
+                        "= -5",
+                        "= 16",
+                        "(3, 5)",
+                        "(x+3)(x+2)",
+                        "12 m/s",
+                        "-4 m/s²",
+                        "20 m",
+                        "10 m",
+                        "2.00709 s",
+                    ),
+                    strict=True,
+                ),
+                1,
+            ):
+                value = reply(question, "offline", None)
+                self.assertIn(result, value)
+                self.assertIn(f"पाठ {i:02d}", value)
 
     def test_local_language(self):
         for q, answer in (

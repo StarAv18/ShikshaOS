@@ -1,7 +1,7 @@
 name: Windows readiness
 on:
   push:
-    branches: [feature/device-readiness, feature/revision-and-recovery, feature/companion-release, feature/native-privacy-checks, feature/platform-validation]
+    branches: [feature/device-readiness, feature/revision-and-recovery, feature/companion-release, feature/native-privacy-checks, feature/platform-validation, feature/offline-desktop]
     paths:
       - 'companion/**'
       - '.github/workflows/windows-readiness.yml'

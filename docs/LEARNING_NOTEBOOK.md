@@ -143,3 +143,15 @@ Interview mein bol sakte hain ki asli key ke bina boundary test ki. Random dummy
 **Voice interview.** “Vertex” ki synthetic clip ko decoder ne “square” samjha. “Parabola” se vertex example khulta hai. “Quadratic” se factorisation. Har word ke liye generated audio → decoded topic → editable example → expected lesson number check hota hai. 10/10 ka matlab sirf in clips ka result hai. Real accent aur noise ke liye separate recordings chahiye. WAV-only build mein mic adapter include hi nahi hota.
 
 **Privacy interview.** OS vault use karna enough kyun nahi hai? Adapter ki default persistence enterprise thi. Device-only storage ke liye local-machine option set karke verify karte hain. Adapter setting ignore kare toh persistent mode unavailable rahega. Real Windows proof ke liye disposable entry ki metadata, second-process read aur deletion check karna hai. Cloud abhi off hai.
+
+## 17 December • Making the desktop tutor usable without Ollama
+
+**Problem.** Pehle Ask dabane par agar formula nahi milta tha, desktop automatically local Ollama ko call karta tha. Model install na ho toh learner ko error milta tha. Ab Ask ka rule simple hai. Formula match ho toh answer, warna editable example choose karne ka suggestion. Ask Ollama ek alag choice hai.
+
+**Example.** “त्वरण १४ m/s से २ m/s ३ सेकंड में” ko numeric form mein badalte hain. a = (v − u) / t = (2 − 14) / 3 = −4 m/s². Velocity kam hui, isliye acceleration negative hai. Language ko digits convert karne se pehle detect karte hain. Pehle ४ − (−३) jaise input mein digits convert hote hi Hindi ka signal kho jaata tha.
+
+**Bug and test.** Agar learner Ask ke baad text edit kar de, purana answer naye question ke saath dikh sakta hai. Processing ke waqt input aur picker lock hote hain. Cancel ke baad late response ignore hota hai. Real Tk window mein example choose kiya, Ask invoke kiya aur expected lesson check kiya. Model function ko guard kiya taaki unexpected call se test fail ho.
+
+**Interview.** WAV test se kya prove hua? Synthetic “speed” audio se suggestion aaya. Submit automatically nahi hua. Hindi answer ko WAV mein save kiya aur signal check kiya. Room noise, microphone quality aur human pronunciation par accuracy abhi unknown hai.
+
+**Layout regression.** 640 × 550 window mein answer box ki requested height itni badi thi ki footer hide ho raha tha. Text box ko pehle chhota rakha aur available space mein expand kiya. Ab test footer ki visibility aur height dono check karta hai.

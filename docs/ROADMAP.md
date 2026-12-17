@@ -23,3 +23,5 @@ Revision and recovery now include exact-item retries, prerequisite links, last-t
 The local desktop release now has a basic and an optional voice build. Linux executable checks passed without a display. A Windows helper and separate display check are available. Require observed Windows results before claiming platform support. Sign-in, microphone, eligibility and live provider gates remain unchanged.
 
 Local Chromium now checks offline Settings recovery across two storage-enabled widths and navigation with blocked storage at 360 px. The optional WAV-only build covers ten topic commands without requiring a microphone. Release gates still require observed device and signed-in results.
+
+Linux virtual display checks now cover the source and packaged Tk controls, including both languages, cancellation, synthetic WAV selection and narration. An optional Windows start command requires an existing Python 3.12 and Tk installation. Physical inputs, a Windows test session, hosted sign-in and provider eligibility remain independent gates.
