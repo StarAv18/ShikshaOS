@@ -13,7 +13,7 @@ function harness(header) {
       clients: { claim: async () => {} },
     };
   const cache = {
-    match: async (r) => data.get(r.url),
+    match: async (r) => data.get(typeof r === "string" ? r : r.url),
     put: async (url, r) => data.set(url, r),
   };
   const deleted = [];
@@ -64,6 +64,9 @@ test("offline simulation covers every static asset and excludes dynamic requests
     const r = await event("fetch", root + p);
     assert.equal(await r.text(), readFileSync("dist/" + p, "utf8"));
   }
+  assert.equal(await (await event("fetch", root + "#settings")).text(),
+    readFileSync("dist/index.html", "utf8"));
+  assert.equal(event("fetch", root + "?other=1#settings"), undefined);
   assert.equal(event("fetch", root + "ask", "POST"), undefined);
   assert.equal(event("fetch", "https://example.org/"), undefined);
 });

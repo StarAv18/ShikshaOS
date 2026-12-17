@@ -53,7 +53,7 @@ In the Tk tutor, use Escape or **Cancel request** to interrupt an active model c
 
 ### Optional English voice examples in Tk
 
-Use Python 3.12 with the speech dependencies above and run `python companion/desktop.py`. **Open WAV** accepts mono 16-bit PCM, 8–48 kHz, up to four seconds and 2 MB. Try a single word from gravity, speed, square, motion, pendulum or velocity. A compatible 16 kHz microphone adds **Record topic** with a separate consent dialog. Only approve if you want to record. Escape cancels. No audio file is created by the microphone path. Review the suggested example and edit its numbers before pressing Ask. A constrained decoder can incorrectly map unrelated speech to one of these words. Hindi narration and browser speech remain separate.
+Use Python 3.12 with the speech dependencies above and run `python companion/desktop.py`. **Open WAV** accepts mono 16-bit PCM, 8–48 kHz, up to four seconds and 2 MB. Try a single word from gravity, speed, square, motion, pendulum, velocity, subtraction, substitution, parabola or quadratic. A compatible 16 kHz microphone adds **Record topic** with a separate consent dialog. Only approve if you want to record. Escape cancels. No audio file is created by the microphone path. Review the suggested example and edit its numbers before pressing Ask. A constrained decoder can incorrectly map unrelated speech to one of these words. Hindi narration and browser speech remain separate.
 
 Run `python companion/check_audio.py` for synthetic clips, `python companion/check_desktop.py` on a test display for the Tk controls and `python companion/voice_input.py` for an optional device check. A live recording requires typing YES at the prompt. The portable web studio does not include these optional Tk dependencies.
 
@@ -75,3 +75,16 @@ On Windows with Git, Python 3.12 including Tk and a desktop session, `companion\
 Run `python -m unittest discover -s companion -p test_privacy.py -v`. OpenSSL is required for the disposable localhost certificate. The Windows check also looks in the standard Git for Windows installation. No certificate is installed on the system. The tests use a random marker and an in-process fixture on 127.0.0.1. The fixture replaces the destination in the test process only. It checks TLS trust, request headers and body, redirect refusal, echo handling and sanitized tracebacks. Never supply a real credential. These tests give no evidence of eligibility, provider billing, Windows persistence or OS crash-dump behavior.
 
 The native UI shows input and output token counts only when available. A formula result or malformed count does not produce a receipt. Counts belong to the current answer and are excluded from narration and the browser’s lesson export. Disconnect cancels a pending personal request and attempts to delete the application credential. Failed removal blocks further reads in the current vault instance. Revocation at a provider is a separate operation. The personal connection UI stays off.
+
+### WAV-only desktop build
+
+Install Python 3.12 with Tk and Git. In a fresh virtual environment, run from the project root with a new output directory outside the checkout.
+
+```sh
+python -m pip install pyinstaller==6.22.3 espeakng-loader==0.2.4 pocketsphinx==5.0.4
+python companion/build_desktop.py ../native-wav --wav
+```
+
+Use Open WAV to select a short mono clip. Say “parabola” for the vertex example or “quadratic” for factorisation. Check the suggested numbers before asking. All ten commands work as topic shortcuts. They do not transcribe arbitrary speech. The build excludes the microphone adapter and keyring. Its executable self-test checks ten synthetic English clips, their lesson numbers and audible Hindi narration. A physical recording and the visible window require separate testing.
+
+The separate Windows source diagnostic expects keyring 25.6.0 and pywin32-ctypes 0.2.3. It checks the actual persistence metadata for a disposable entry before testing a second process and deletion. The adapter must accept device-local persistence. No personal key is required.

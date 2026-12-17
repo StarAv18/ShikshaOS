@@ -59,7 +59,7 @@ Use Python 3.12 and run `python companion/local_studio.py`. Pick one of ten exam
 
 Open Progress after a miss. Review the linked prerequisite or retry the same question. Correct retries close the item and preserve both attempts. Learn resumes the last practised topic. Settings → Export JSON saves a local practice backup. On another device open Settings → Restore a lesson backup. Confirm the replacement only after exporting any history you want to keep. Lab scores and notes stay separate.
 
-The optional Tk tutor can turn six English voice commands into editable practice examples. See [voice setup and checks](companion/README.md). It never automatically submits a recording or generated question.
+The optional Tk tutor can turn ten English voice commands into editable practice examples. See [voice setup and checks](companion/README.md). It never automatically submits a recording or generated question.
 
 ### Verify lesson sources
 
@@ -72,3 +72,5 @@ See [portable Tk instructions](companion/README.md) for a basic arithmetic tutor
 ### Native privacy checks
 
 Run `python -m unittest discover -s companion` with Python 3.12 and an OpenSSL executable supporting `req -addext`. On Windows Git for Windows can supply OpenSSL. The local test server receives synthetic requests only. Personal cloud use stays disabled. The Tk tutor displays valid model-reported token counts for the current answer without exporting them.
+
+For a desktop tutor with file-based speech and no microphone adapter, follow the [WAV-only build instructions](companion/README.md). For offline browser regression testing, install Python Playwright and its Chromium browser, then run `python tests/browser.py`. Set CHROMIUM_PATH to use an installed Chromium executable. This test starts its own temporary loopback server and uses fresh browser contexts.

@@ -225,7 +225,7 @@ def main():
             "Voice example", "Replace your text if a topic is recognized?"
         ):
             return
-        prompt = "Say one English word • gravity, speed, square, motion, pendulum or velocity."
+        prompt = "Say one English word • " + ", ".join(TOPICS) + "."
         if mic:
             if not messagebox.askokcancel(
                 "Record for four seconds",
@@ -272,11 +272,11 @@ def main():
         root.after(100, poll)
 
     if find_spec("pocketsphinx"):
-        from voice_input import available
+        from voice_input import TOPICS, available
 
         ttk.Label(
             panel,
-            text="English topics • gravity, speed, square, motion, pendulum, velocity",
+            text="English topics • " + ", ".join(TOPICS),
             wraplength=565,
         ).pack(before=controls, anchor="w")
         ttk.Button(

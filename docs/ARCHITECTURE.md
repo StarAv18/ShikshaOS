@@ -27,3 +27,5 @@ Native privacy checks use a short-lived localhost TLS certificate and a random m
 ## Guided practice
 
 The tracker replays stored attempts in sequence and groups direct prerequisite reviews by topic. Export and restore use the existing schema. The teacher view generates two isolated synthetic classes with the same quiz engine and never queries the learner tracker. Learn parses bounded vertex-form coefficients and encodes only validated integers in a fragment. Algebra validates again before setting controls. Text search keeps the first occurrence of each exact excerpt and discards pending reads after navigation.
+
+The browser worker strips only the URL fragment before matching its fixed asset list. Query strings stay distinct. Cache v8 refreshes the mobile file input styles. The WAV-only PyInstaller target bundles the decoder and speech synthesizer while excluding sounddevice and keyring. The source-only Windows adapter requests local machine persistence and rejects ignored settings.

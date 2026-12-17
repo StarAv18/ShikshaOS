@@ -24,8 +24,11 @@ def self_test():
         from check_audio import check
 
         check()
-        __import__("sounddevice")
-        print("Audio adapter loaded. Microphone capture was not requested.")
+        if find_spec("sounddevice"):
+            __import__("sounddevice")
+            print("Audio adapter loaded. Microphone capture was not requested.")
+        else:
+            print("WAV only. No microphone adapter included.")
 
 
 if __name__ == "__main__":

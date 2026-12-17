@@ -135,3 +135,11 @@ Interview mein bol sakte hain ki asli key ke bina boundary test ki. Random dummy
 **Real bug.** Speed = distance / time. Demo mein distance ko wrong answer maana tha. Time 1 second ho toh numeric answer same aata hai! Ab example values alag choose ki hain aur quiz engine se saare 240 answers dobara check hote hain.
 
 **Interview.** Teacher ko suggestion ka reason kaise dikhaoge? Original question, synthetic response aur worked answer dikhao. Wrong count ke saath total attempts bhi dikhao. Is demo se real student ke baare mein prediction claim nahi kar sakte.
+
+## 17 December 2026 • Offline recovery and local speech
+
+**Browser interview.** Settings mein progress restore kiya. Internet band tha. Reload pe page fail kyun hua? Cache mein document ka path tha, lekin request mein #settings bhi tha. Hash client ka screen choose karta hai. Worker ab sirf hash hatata hai. Query string ko preserve karte hain taaki doosra request galti se same file na ban jaaye. Test mein offline restore, reload, JSON download aur review queue verify ki. 360 px pe file picker screen se bahar tha. Width limit lagane se layout fit hua.
+
+**Voice interview.** “Vertex” ki synthetic clip ko decoder ne “square” samjha. “Parabola” se vertex example khulta hai. “Quadratic” se factorisation. Har word ke liye generated audio → decoded topic → editable example → expected lesson number check hota hai. 10/10 ka matlab sirf in clips ka result hai. Real accent aur noise ke liye separate recordings chahiye. WAV-only build mein mic adapter include hi nahi hota.
+
+**Privacy interview.** OS vault use karna enough kyun nahi hai? Adapter ki default persistence enterprise thi. Device-only storage ke liye local-machine option set karke verify karte hain. Adapter setting ignore kare toh persistent mode unavailable rahega. Real Windows proof ke liye disposable entry ki metadata, second-process read aur deletion check karna hai. Cloud abhi off hai.
