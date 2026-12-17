@@ -18,7 +18,8 @@ class Static(SimpleHTTPRequestHandler):
 
 class Lab(unittest.TestCase):
     def test_browser(self):
-        dist = Path(__file__).resolve().parents[1] / "dist"
+        dist = Path(os.environ.get("STUDIO_DIST", Path(__file__).resolve().parents[1] / "dist")).resolve()
+        self.assertTrue((dist / "index.html").is_file())
         handler = partial(Static, directory=str(dist))
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             thread = Thread(target=server.serve_forever, daemon=True)
@@ -60,6 +61,36 @@ class Lab(unittest.TestCase):
         self.assertTrue(page.evaluate("!!navigator.serviceWorker.controller"))
         page.reload()
         expect(page.locator("#query")).to_be_visible()
+        fits()
+        # Independent learner path on the actual static bundle with network disabled.
+        page.locator("#query").fill("jhula")
+        page.locator("#query").press("Enter")
+        page.get_by_text("Check the source", exact=True).click()
+        expect(page.locator("#results details[open]")).to_contain_text("Card 10")
+        page.locator('#results a[href="#lesson/9"]').first.click()
+        page.locator("#language").select_option(index=2)
+        expect(page.locator("#view h2").first).to_contain_text("आवर्तकाल")
+        page.locator('a[href="#swing"]').click()
+        expect(page.locator("#metrics b")).to_have_text("Period 2.01 s")
+        page.locator("#moon").click()
+        expect(page.locator("#metrics b")).to_have_text("Period 4.94 s")
+        page.locator("#reset").click()
+        expect(page.locator("#metrics b")).to_have_text("Period 2.01 s")
+        fits()
+        page.locator('#view a[href="#lesson/9"]').first.click()
+        page.locator('a[href="#practice/9"]').first.click()
+        expect(page.locator("#question")).to_contain_text("T = 2 s")
+        page.locator("#answer").fill("4")
+        page.locator("#answer").press("Enter")
+        expect(page.locator("#tally")).to_have_text("1 / 1 correct")
+        expect(page.locator("#check")).to_be_disabled()
+        page.locator('nav a[href="#progress"]').click()
+        expect(page.locator('#view a[href="#practice/9"]').first).to_contain_text("1/1")
+        page.reload()
+        expect(page.locator('#view a[href="#practice/9"]').first).to_contain_text(
+            "Start" if width == 360 else "1/1"
+        )
+        page.locator('nav a[href="#learn"]').click()
         fits()
         page.locator("#formula-examples").select_option(index=19)
         expect(page.locator("#query")).to_have_value("परास १० m/s ४५ डिग्री g=१० m/s²")

@@ -34,7 +34,7 @@ npm test
 python3 -m unittest discover -s companion
 ```
 
-For optional browser regression on a development machine, install Playwright in a virtual environment, run `python -m playwright install chromium`, start the local server and run `python tests/browser.py`.
+For optional browser regression on a development machine, install Playwright in a virtual environment, run `python -m playwright install chromium`, then run `python tests/browser.py`.
 
 ### Privacy and scope
 
@@ -82,3 +82,16 @@ From an extracted project folder on Windows with Python 3.12, Tk and the Python 
 ### Editable offline examples
 
 Open Learn and choose **Edit a worked example**. Pick English or Hindi, edit the numbers and press Search. All ten lessons have examples in both languages. For example, try `परास १० m/s ४५ डिग्री g=१० m/s²`. The result is 10 m for level ground without drag. Change the launch speed to 20 m/s to get 40 m. A vertex can be calculated outside the graph controls. Only supported settings get a link into Algebra. The local Python launcher shares this picker and also provides Solve offline.
+
+## Reproduce the v8 release checks
+
+Use a clean checkout, Node with npm, Python 3.12 in a virtual environment, OpenSSL and Chromium. Supply the original ZIP and a separate checkout of the site files. The [release report](docs/RELEASE_REPORT.md) records the tested revisions.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+python -m pip install -r ml/requirements.txt playwright
+python -m playwright install chromium
+python tests/release.py ../ShikshaOS_Offline_v8.zip --site-dist ../site/dist
+```
+
+If Chromium is already installed, set CHROMIUM_PATH to the executable and skip its installation. The comparison expects the flat v8 asset layout. The browser test serves the site copy on loopback. No account or API key is required.
