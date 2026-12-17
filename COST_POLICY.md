@@ -25,3 +25,5 @@ Guided practice uses local arithmetic, existing static files and synthetic examp
 The WAV-only build and Chromium regression use local processes and synthetic inputs. Windows checks retain the public-only standard runner, read-only token and eight-minute timeout. No uploaded executables, paid runners, provider calls or additional infrastructure. Personal cloud access stays disabled.
 
 Desktop examples and Ask require only Python with Tk. Windows start does not install packages. Optional Ollama use stays on loopback. Personal cloud remains gated. Window checks use a temporary virtual display, synthetic clips and no paid service.
+
+The browser example picker and additional formulas use local JavaScript. No hosted model request, payment method, telemetry service, child account or additional infrastructure was introduced. The optional local Python solver remains bound to loopback.

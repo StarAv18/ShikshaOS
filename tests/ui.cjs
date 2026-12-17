@@ -257,3 +257,56 @@ recovery().catch((e) => {
   assert.equal(doc.getElementById("score").textContent, "1 / 1");
   a.close();
 }
+{
+  const w = mount("index.html", true),
+    get = (id) => w.document.getElementById(id);
+  const patterns = JSON.parse(
+    require("node:child_process").execFileSync(
+      "python",
+      [
+        "-c",
+        "import json,sys;sys.path.insert(0,'companion');from formulas import EXAMPLES,HINDI_EXAMPLES;print(json.dumps(EXAMPLES+HINDI_EXAMPLES))",
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  const select = get("formula-examples");
+  assert.deepEqual(
+    [...select.options].slice(1).map((o) => o.value),
+    patterns,
+  );
+  const expected = [
+    "7",
+    "-5",
+    "16",
+    "(3, 5)",
+    "(x+3) × (x+2)",
+    "12 m/s",
+    "-4 m/s²",
+    "20 m",
+    "10 m",
+    "2.00709 s",
+  ];
+  for (const [j, value] of patterns.entries()) {
+    const i = j % 10;
+    select.value = value;
+    select.onchange();
+    assert.equal(get("query").value, value);
+    assert.equal(get("results").textContent, "");
+    get("ask").requestSubmit();
+    const r = get("results");
+    assert.ok(
+      r.querySelector("li:last-child").textContent.endsWith(expected[i]),
+      value,
+    );
+    assert.ok(r.querySelector('a[href="#lesson/' + i + '"]'), value);
+    if (i === 3) assert(!r.querySelector('a[href*="#plot/"]'));
+  }
+  get("query").value = "शीर्ष y = २(x - ३)^2 + २";
+  get("ask").requestSubmit();
+  assert(get("results").querySelector('a[href="algebra.html#plot/2/3/2"]'));
+  w.close();
+  console.log(
+    "All 20 desktop templates passed in the browser with storage blocked",
+  );
+}

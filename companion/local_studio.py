@@ -1,7 +1,6 @@
 """Dedicated local-only studio. No account, public bind, external model or payment path."""
 
 import argparse
-import html
 import json
 import mimetypes
 import secrets
@@ -13,7 +12,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import BoundedSemaphore, Event, Thread
 
-from formulas import EXAMPLES
 from provider import Cancellation
 from tutor import reply, solve
 
@@ -82,12 +80,6 @@ class LocalStudio(BaseHTTPRequestHandler):
                 (ROOT / "index.html")
                 .read_text(encoding="utf-8")
                 .replace("</body>", '<script src="examples.js"></script></body>')
-                .replace(
-                    "</head>",
-                    '<meta name="patterns" content="'
-                    + html.escape(json.dumps(EXAMPLES))
-                    + '"></head>',
-                )
                 .replace(
                     "</head>",
                     '<meta name="local-session" content="'

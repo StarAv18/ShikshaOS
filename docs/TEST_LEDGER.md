@@ -68,3 +68,9 @@ Linux Python 3.12 and PyInstaller 6.22.3 built and ran basic Tk and WAV-only sel
 Passed clean npm ci, node --check dist/app.js, node test.cjs, npm test and 37 Python tests. On a local Linux Xorg dummy display, Python 3.12 ran companion/check_desktop.py. PyInstaller 6.22.3 built both the basic and WAV-only packages with --window. Both executables passed self-test and window checks outside the checkout. All 20 picker entries opened their expected lessons. Checks covered rejected edits, unknown questions without a model request, cancellation and visible credit at the small window size. A manual layout check caught and confirmed the footer repair at 640 × 550.
 
 The WAV package passed ten synthetic command checks and a real decoder round trip through the window. File dialogs supplied temporary paths. The spoken response file had a non-silent signal. No live microphone, user recording, Windows host, real provider or external learner was used. Website v7 and the offline v7 ZIP retain all 19 identical assets.
+
+## 17 December 2026 • Browser formulas
+
+Fresh staged checkout passed npm ci, node --check dist/app.js, node test.cjs, npm test, 37 companion tests and Chromium 158 at widths 360, 768 and 1440. The real browser loaded a Hindi range calculation while disconnected and completed the previous navigation and backup checks. The DOM suite matched all 20 Python templates, their expected answers and lesson links with storage blocked. All 20 worked via the running loopback Python solver. Tested incorrect units, gravity and angle limits, out-of-range graph suppression and a simulated late local response after editing.
+
+These checks do not establish Windows persistence, microphone quality, learner outcomes, authenticated production behavior or live provider billing. No real credentials or student records used.

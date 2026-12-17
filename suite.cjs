@@ -217,3 +217,23 @@ experiments.forEach(([, , params], i) => {
     "240 synthetic answers and prerequisite review scheduling passed",
   );
 }
+for (const [input, answer] of [
+  ["range 10 m/s 90° g=9.8 m/s²", "0 m"],
+  ["range 10 m/s 91° g=10 m/s²", "0° ≤ θ ≤ 90°, g > 0"],
+  ["pendulum 1 m g=0 m/s²", "L > 0, g > 0"],
+  ["pendulum 0 m g=9.8 m/s²", "L > 0, g > 0"],
+  ["factor x² - 4x + 4", "(x-2) × (x-2)"],
+  ["factor x² + 1x + 1", "No integer linear factors"],
+  ["vertex y=0(x+3)^2-1", "A constant has no unique vertex"],
+  ["-5x - 3, x=-4", "17"],
+  ["-5 - (-3)", "-2"],
+])
+  assert.equal(coach.calculate(input).steps.at(-1), answer);
+for (const input of [
+  "1 2 - (-3)",
+  "factor x² + 2 3x - 2",
+  "pendulum 10 km g=10 m/s²",
+  "range 10 m/s 60 g=10 m/s²",
+  "range 10 m/s 30° g=10 m/s²<script>",
+])
+  assert.equal(coach.calculate(input), null);

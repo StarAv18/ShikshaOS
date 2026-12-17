@@ -78,3 +78,7 @@ For a desktop tutor with file-based speech and no microphone adapter, follow the
 ### Desktop practice without a model
 
 From an extracted project folder on Windows with Python 3.12, Tk and the Python launcher installed, double-click `companion/windows-start.cmd`. On Linux use `python companion/desktop.py`. Choose one of 20 English or Hindi examples, edit the numbers and press **Ask**. Unsupported questions stay on the device. **Ask Ollama** is a separate action for a local model that you have already installed. Neither the launcher nor Ask installs packages or downloads weights.
+
+### Editable offline examples
+
+Open Learn and choose **Edit a worked example**. Pick English or Hindi, edit the numbers and press Search. All ten lessons have examples in both languages. For example, try `परास १० m/s ४५ डिग्री g=१० m/s²`. The result is 10 m for level ground without drag. Change the launch speed to 20 m/s to get 40 m. A vertex can be calculated outside the graph controls. Only supported settings get a link into Algebra. The local Python launcher shares this picker and also provides Solve offline.

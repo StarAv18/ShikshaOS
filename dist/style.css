@@ -487,3 +487,9 @@ input[type="file"] {
   max-width: 100%;
   width: 100%;
 }
+#formula-examples {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 12px 0 4px;
+}
